@@ -8,20 +8,30 @@ const busy = ref(false)
 
 async function copyArticle(): Promise<void> {
   busy.value = true
-  // content 回复的是 CopyResult（{chars} | {toggled}），sendMessage 签名为 unknown，这里收窄
+  // content 回复的是 CopyResult（{chars,markdown} | {active}），sendMessage 签名为 unknown，这里收窄
   const res = (await sendMessage('COPY_ARTICLE')) as CopyResult
-  status.value = res.ok && 'chars' in res.data
-    ? `✓ 已复制 ${res.data.chars} 字`
-    : `✗ ${res.ok ? '正文为空' : res.error}`
+  if (res.ok && 'chars' in res.data) {
+    try {
+      await navigator.clipboard.writeText(res.data.markdown ?? '')
+      status.value = `✓ 已复制 ${res.data.chars} 字`
+    } catch {
+      status.value = '✗ 剪贴板写入失败，请重试'
+    }
+  } else {
+    status.value = `✗ ${res.ok ? '正文为空' : res.error}`
+  }
   busy.value = false
 }
 
 async function togglePicker(): Promise<void> {
   busy.value = true
-  const res = await sendMessage('TOGGLE_PICKER')
-  status.value = res.ok
-    ? '✓ 选取模式已开启：点击节点复制，Esc 退出'
-    : `✗ ${res.error}`
+  const res = (await sendMessage('TOGGLE_PICKER')) as CopyResult
+  status.value =
+    res.ok && 'active' in res.data
+      ? res.data.active
+        ? '✓ 选取模式已开启：点击节点复制，Esc 退出'
+        : '✓ 已退出选取模式'
+      : `✗ ${res.ok ? '未知响应' : res.error}`
   busy.value = false
 }
 </script>

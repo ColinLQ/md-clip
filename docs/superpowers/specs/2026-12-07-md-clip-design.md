@@ -162,3 +162,7 @@ background `chrome.commands.onCommand` → 与 5.1 相同流程。
 - HTML 原格式与 MD 双格式同时复制
 - Firefox / Safari 适配
 - 选取模式下多级扩展选择（如按住修饰键扩大选区）
+
+## 变更记录
+
+- 2026-12-07：popup 路径剪贴板写入改由 popup 执行——实测发现 popup 打开时页面 document 失焦，Clipboard API 与 execCommand 降级均被 Chromium 拒绝。COPY_ARTICLE 指令增加 `writeClipboard` 标志（快捷键路径仍由 content 写入）；TOGGLE_PICKER 响应改为 `{ active: boolean }` 以区分开启/退出；toast 增加 pointer-events:none。

@@ -15,6 +15,7 @@ export function showToast(text: string, opts: { error?: boolean } = {}): void {
     'left:50%',
     'transform:translateX(-50%)',
     'z-index:2147483647',
+    'pointer-events:none', // 不拦截点击/不可成为点选目标
     'padding:8px 18px',
     'border-radius:8px',
     'font:14px/1.4 system-ui,sans-serif',

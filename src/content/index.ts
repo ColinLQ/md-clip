@@ -13,8 +13,8 @@ declare global {
   }
 }
 
-/** 提取正文 → 转 MD → 写剪贴板 → toast。全程包装成 CopyResult，不抛 */
-async function copyArticle(): Promise<CopyResult> {
+/** 提取正文 → 转 MD → （可选）写剪贴板 → toast。全程包装成 CopyResult，不抛 */
+async function copyArticle(writeClipboard: boolean): Promise<CopyResult> {
   try {
     const article = extractArticle(document)
     if (!article) {
@@ -26,6 +26,10 @@ async function copyArticle(): Promise<CopyResult> {
       showToast('正文为空', { error: true })
       return { ok: false, error: '正文为空' }
     }
+    if (!writeClipboard) {
+      // popup 路径：页面 document 失焦，content 写剪贴板必被拒；返回文本由 popup（持有焦点）写入
+      return { ok: true, data: { chars: md.length, markdown: md } }
+    }
     await copyToClipboard(md)
     showToast(`已复制 ${md.length} 字`)
     return { ok: true, data: { chars: md.length } }
@@ -36,11 +40,11 @@ async function copyArticle(): Promise<CopyResult> {
   }
 }
 
-/** 进入/退出选取模式；选中节点 → 转 MD → 复制 → toast */
-function togglePicker(): void {
+/** 进入/退出选取模式；选中节点 → 转 MD → 复制 → toast。同步返回结果供 sendResponse */
+function togglePicker(): CopyResult {
   if (isPicking()) {
     stopPicker()
-    return
+    return { ok: true, data: { active: false } }
   }
   showToast('选取模式：点击节点复制，Esc 退出')
   startPicker((el) => {
@@ -59,16 +63,16 @@ function togglePicker(): void {
       showToast(`转换失败：${err instanceof Error ? err.message : String(err)}`, { error: true })
     }
   })
+  return { ok: true, data: { active: true } }
 }
 
 function handleCommand(cmd: ContentCommand, sendResponse: (r: CopyResult) => void): boolean {
   if (cmd.type === 'COPY_ARTICLE') {
-    void copyArticle().then(sendResponse)
+    void copyArticle(cmd.writeClipboard).then(sendResponse)
     return true // 异步 sendResponse
   }
   if (cmd.type === 'TOGGLE_PICKER') {
-    togglePicker()
-    sendResponse({ ok: true, data: { toggled: true } })
+    sendResponse(togglePicker())
     return false
   }
   return false // 未知指令：同步关闭消息通道（TS 要求的兜底返回）

@@ -52,10 +52,17 @@ async function injectUnsupportedToast(tabId: number): Promise<void> {
 }
 
 chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-  void forwardToActiveTab({ type: message.type }).then(sendResponse)
+  const command: ContentCommand =
+    message.type === 'COPY_ARTICLE'
+      ? { type: 'COPY_ARTICLE', writeClipboard: false } // popup 路径：popup 持有焦点，由 popup 写剪贴板
+      : { type: 'TOGGLE_PICKER' }
+  void forwardToActiveTab(command).then(sendResponse, () =>
+    sendResponse({ ok: false, error: '内部错误' }),
+  )
   return true // 异步 sendResponse
 })
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command === 'copy-article') void forwardToActiveTab({ type: 'COPY_ARTICLE' })
+  if (command === 'copy-article')
+    void forwardToActiveTab({ type: 'COPY_ARTICLE', writeClipboard: true }) // 快捷键路径：页面有焦点，由 content 写剪贴板
 })
