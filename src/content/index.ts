@@ -3,6 +3,7 @@
 import { copyToClipboard } from './clipboard'
 import { convertToMarkdown } from './converter'
 import { extractArticle } from './extractor'
+import { isPicking, startPicker, stopPicker } from './picker'
 import { showToast } from './toast'
 import type { ContentCommand, CopyResult } from '../shared/messages'
 
@@ -35,12 +36,42 @@ async function copyArticle(): Promise<CopyResult> {
   }
 }
 
+/** 进入/退出选取模式；选中节点 → 转 MD → 复制 → toast */
+function togglePicker(): void {
+  if (isPicking()) {
+    stopPicker()
+    return
+  }
+  showToast('选取模式：点击节点复制，Esc 退出')
+  startPicker((el) => {
+    try {
+      const md = convertToMarkdown(el, location.href)
+      if (!md.trim()) {
+        showToast('该节点没有可复制的内容', { error: true })
+        return
+      }
+      void copyToClipboard(md).then(
+        () => showToast(`已复制 ${md.length} 字`),
+        (err: unknown) =>
+          showToast(`复制失败：${err instanceof Error ? err.message : String(err)}`, { error: true }),
+      )
+    } catch (err) {
+      showToast(`转换失败：${err instanceof Error ? err.message : String(err)}`, { error: true })
+    }
+  })
+}
+
 function handleCommand(cmd: ContentCommand, sendResponse: (r: CopyResult) => void): boolean {
   if (cmd.type === 'COPY_ARTICLE') {
     void copyArticle().then(sendResponse)
     return true // 异步 sendResponse
   }
-  return false // TOGGLE_PICKER：Task 6 接入
+  if (cmd.type === 'TOGGLE_PICKER') {
+    togglePicker()
+    sendResponse({ ok: true, data: { toggled: true } })
+    return false
+  }
+  return false // 未知指令：同步关闭消息通道（TS 要求的兜底返回）
 }
 
 if (!window.__mdClipLoaded) {
