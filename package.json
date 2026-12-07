@@ -19,6 +19,7 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
     "@types/chrome": "^0.3.10",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.4",
     "@types/turndown": "^5.0.6",
     "@vitejs/plugin-vue": "^6.1.1",
