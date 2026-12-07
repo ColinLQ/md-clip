@@ -31,4 +31,4 @@ npm test           # Vitest 单元测试（converter / extractor）
 - `src/background/` — MV3 service worker：指令转发、content script 按需注入、受限页提示
 - `src/content/` — content script：正文提取（extractor）、HTML→MD 转换（converter，纯函数）、选取模式（picker）、剪贴板（clipboard）、toast
 - `src/shared/messages.ts` — 三端共享消息协议
-- `scripts/generate-icons.mjs` — 占位图标生成（`npm run icons`）
+- `public/icons/` — 工具栏图标（16/48/128，源稿见 `design-demos/`）

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>md-clip 图标方向初稿</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font: 15px/1.6 -apple-system, "PingFang SC", sans-serif; background: #f5f5f2; color: #222; padding: 48px 56px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #777; margin-bottom: 36px; }
+  .dir { background: #fff; border-radius: 14px; padding: 28px 32px; margin-bottom: 28px; display: flex; gap: 36px; align-items: center; }
+  .dir h2 { font-size: 17px; margin-bottom: 6px; }
+  .dir p.note { color: #666; max-width: 340px; font-size: 13.5px; }
+  .big { width: 220px; height: 220px; flex: none; }
+  .sizes { display: flex; align-items: flex-end; gap: 18px; }
+  .cell { text-align: center; }
+  .cell span { display: block; font-size: 11px; color: #999; margin-top: 6px; }
+  .bar { border-radius: 8px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; width: max-content; }
+  .bar.light { background: #e8eaed; }
+  .bar.dark { background: #292c31; }
+  .bar svg { display: block; }
+  .bar .ph { width: 16px; height: 16px; border-radius: 4px; background: #9aa0a6; opacity: .55; }
+  .thumbs { display: flex; gap: 14px; margin-top: 34px; }
+  .thumbs .t { background: #fff; border-radius: 10px; padding: 14px; text-align: center; font-size: 12px; color: #666; }
+  .thumbs svg { display: block; margin: 0 auto 8px; }
+</style>
+</head>
+<body>
+<h1>md-clip 图标 · 三个方向</h1>
+<div class="sub">每个方向给出 220px 主视图、48/16px 实际尺寸，以及浅色/深色工具栏环境模拟。16px 可读性是硬标准。</div>
+
+<!-- ============ 方向 A：字牌 ============ -->
+<div class="dir">
+  <svg class="big" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+    <rect width="128" height="128" rx="28" fill="#17181A"/>
+    <!-- M -->
+    <path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/>
+    <!-- ↓ -->
+    <path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/>
+  </svg>
+  <div>
+    <h2>方向 A · 字牌</h2>
+    <p class="note">Markdown 官方基因：深墨圆角方块 + 白色粗壮 M↓。字形按几何路径手绘，笔画粗、字腔大，16px 依然清晰。最稳、最「正统 Markdown」的一版。</p>
+    <div class="sizes">
+      <div class="cell"><svg width="48" height="48" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#17181A"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/></svg><span>48px</span></div>
+      <div class="cell"><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#17181A"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/></svg><span>16px</span></div>
+      <div class="cell">
+        <div class="bar light"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#17181A"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/></svg><span class="ph"></span></div>
+        <div class="bar dark" style="margin-top:8px"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#17181A"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/></svg><span class="ph"></span></div>
+        <span>工具栏环境</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 方向 B：复制卡片 ============ -->
+<div class="dir">
+  <svg class="big" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+    <!-- 后层卡片（描边） -->
+    <rect x="34" y="14" width="72" height="86" rx="14" fill="none" stroke="#1A73E8" stroke-width="9"/>
+    <!-- 前层卡片 -->
+    <rect x="18" y="34" width="76" height="80" rx="14" fill="#1A73E8"/>
+    <!-- 前层上的 M↓ -->
+    <path d="M28 96 V58 H41 L54 76 L67 58 H80 V96 H68 V76 L54 90 L40 76 V96 Z" fill="#FFFFFF"/>
+    <path d="M88 60 h9 v18 h7 l-11.5 13 -11.5 -13 h7 Z" fill="#FFFFFF"/>
+  </svg>
+  <div>
+    <h2>方向 B · 复制卡片</h2>
+    <p class="note">通用「复制」双层卡片隐喻 + 前层 M↓，一眼读出「复制为 Markdown」。插件蓝 #1A73E8（与页面内高亮/提示同色系），透明底贴合工具栏。</p>
+    <div class="sizes">
+      <div class="cell"><svg width="48" height="48" viewBox="0 0 128 128"><rect x="34" y="14" width="72" height="86" rx="14" fill="none" stroke="#1A73E8" stroke-width="9"/><rect x="18" y="34" width="76" height="80" rx="14" fill="#1A73E8"/><path d="M28 96 V58 H41 L54 76 L67 58 H80 V96 H68 V76 L54 90 L40 76 V96 Z" fill="#FFFFFF"/><path d="M88 60 h9 v18 h7 l-11.5 13 -11.5 -13 h7 Z" fill="#FFFFFF"/></svg><span>48px</span></div>
+      <div class="cell"><svg width="16" height="16" viewBox="0 0 128 128"><rect x="34" y="14" width="72" height="86" rx="14" fill="none" stroke="#1A73E8" stroke-width="9"/><rect x="18" y="34" width="76" height="80" rx="14" fill="#1A73E8"/><path d="M28 96 V58 H41 L54 76 L67 58 H80 V96 H68 V76 L54 90 L40 76 V96 Z" fill="#FFFFFF"/><path d="M88 60 h9 v18 h7 l-11.5 13 -11.5 -13 h7 Z" fill="#FFFFFF"/></svg><span>16px</span></div>
+      <div class="cell">
+        <div class="bar light"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect x="34" y="14" width="72" height="86" rx="14" fill="none" stroke="#1A73E8" stroke-width="9"/><rect x="18" y="34" width="76" height="80" rx="14" fill="#1A73E8"/><path d="M28 96 V58 H41 L54 76 L67 58 H80 V96 H68 V76 L54 90 L40 76 V96 Z" fill="#FFFFFF"/><path d="M88 60 h9 v18 h7 l-11.5 13 -11.5 -13 h7 Z" fill="#FFFFFF"/></svg><span class="ph"></span></div>
+        <div class="bar dark" style="margin-top:8px"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect x="34" y="14" width="72" height="86" rx="14" fill="none" stroke="#1A73E8" stroke-width="9"/><rect x="18" y="34" width="76" height="80" rx="14" fill="#1A73E8"/><path d="M28 96 V58 H41 L54 76 L67 58 H80 V96 H68 V76 L54 90 L40 76 V96 Z" fill="#FFFFFF"/><path d="M88 60 h9 v18 h7 l-11.5 13 -11.5 -13 h7 Z" fill="#FFFFFF"/></svg><span class="ph"></span></div>
+        <span>工具栏环境</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 方向 C：终端提示符 ============ -->
+<div class="dir">
+  <svg class="big" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+    <rect width="128" height="128" rx="28" fill="#0D1117"/>
+    <!-- 终端绿 M -->
+    <path d="M24 90 V42 H39 L55 66 L71 42 H86 V90 H72 V64 L55 82 L38 64 V90 Z" fill="#3FB950"/>
+    <!-- 提示符箭头 >_ -->
+    <path d="M92 52 h22 v10 h-13 l6 -5 -6 -5 Z" fill="#3FB950" opacity="0"/>
+    <path d="M94 54 l14 12 -14 12" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M94 88 h18" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" opacity="0"/>
+    <rect x="96" y="84" width="16" height="9" rx="2" fill="#3FB950"/>
+  </svg>
+  <div>
+    <h2>方向 C · 终端提示符</h2>
+    <p class="note">开发者工具气质：GitHub Dark 底 + 终端绿 M 与 `>_` 提示符，「把网页转成文本」的命令行联想。深色方块在深浅两种工具栏里都有足够对比。</p>
+    <div class="sizes">
+      <div class="cell"><svg width="48" height="48" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0D1117"/><path d="M24 90 V42 H39 L55 66 L71 42 H86 V90 H72 V64 L55 82 L38 64 V90 Z" fill="#3FB950"/><path d="M94 54 l14 12 -14 12" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="84" width="16" height="9" rx="2" fill="#3FB950"/></svg><span>48px</span></div>
+      <div class="cell"><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0D1117"/><path d="M24 90 V42 H39 L55 66 L71 42 H86 V90 H72 V64 L55 82 L38 64 V90 Z" fill="#3FB950"/><path d="M94 54 l14 12 -14 12" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="84" width="16" height="9" rx="2" fill="#3FB950"/></svg><span>16px</span></div>
+      <div class="cell">
+        <div class="bar light"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0D1117"/><path d="M24 90 V42 H39 L55 66 L71 42 H86 V90 H72 V64 L55 82 L38 64 V90 Z" fill="#3FB950"/><path d="M94 54 l14 12 -14 12" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="84" width="16" height="9" rx="2" fill="#3FB950"/></svg><span class="ph"></span></div>
+        <div class="bar dark" style="margin-top:8px"><span class="ph"></span><svg width="16" height="16" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0D1117"/><path d="M24 90 V42 H39 L55 66 L71 42 H86 V90 H72 V64 L55 82 L38 64 V90 Z" fill="#3FB950"/><path d="M94 54 l14 12 -14 12" fill="none" stroke="#3FB950" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="84" width="16" height="9" rx="2" fill="#3FB950"/></svg><span class="ph"></span></div>
+        <span>工具栏环境</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 备选缩略 -->
+<div class="thumbs">
+  <div class="t"><svg width="64" height="64" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1A73E8"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#FAFAF7"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#FAFAF7"/></svg>A 变体：蓝底白字</div>
+  <div class="t"><svg width="64" height="64" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#FAFAF7" stroke="#d8d8d3"/><path d="M22 92 V38 H40 L58 64 L76 38 H94 V92 H78 V62 L58 84 L38 62 V92 Z" fill="#17181A"/><path d="M104 40 h11 v26 h9 l-14.5 17 -14.5 -17 h9 Z" fill="#17181A"/></svg>A 变体：纸白底墨字</div>
+  <div class="t"><svg width="64" height="64" viewBox="0 0 128 128"><rect x="30" y="18" width="70" height="84" rx="14" fill="none" stroke="#8AB4F8" stroke-width="8"/><rect x="18" y="38" width="76" height="72" rx="14" fill="#FAFAF7" stroke="#17181A" stroke-width="6"/><path d="M30 92 V62 H41 L54 78 L67 62 H78 V92 H68 V74 L54 86 L40 74 V92 Z" fill="#17181A"/><path d="M86 64 h8 v14 h6 l-10 11 -10 -11 h6 Z" fill="#17181A"/></svg>B 变体：纸白前卡</div>
+</div>
+</body>
+</html>
