@@ -2,7 +2,7 @@
 // 先尝试发消息；未注入（Receiving end does not exist）→ executeScript 注入后重试；
 // 受限页（chrome:// 等）注入失败 → 注入独立函数弹出「此页面不支持」。
 import contentScript from '../content/index?script'
-import { VIEWER_PATH, localDocKey } from '../shared/messages'
+import { LOCAL_MD_MATCHES, isLocalMarkdownUrl, localDocKey, viewerUrl } from '../shared/messages'
 import type { ContentCommand, Message, MessageMap, MessageResponse } from '../shared/messages'
 
 /** 向当前活动标签页转发指令，返回 content 的统一响应 */
@@ -59,10 +59,27 @@ async function openLocalMarkdown(
 ): Promise<MessageResponse> {
   const id = crypto.randomUUID()
   await chrome.storage.session.set({ [localDocKey(id)]: payload })
-  const query = new URLSearchParams({ doc: id, src: payload.url })
-  await chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`${VIEWER_PATH}?${query}`) })
+  await chrome.tabs.update(tabId, { url: viewerUrl(payload.url, id) })
   return { ok: true, data: null }
 }
+
+/**
+ * 安装 / 更新 / 重新加载扩展时，Chrome 不会给已经打开的标签页注入 content script，
+ * 所以把此刻已打开的本地 .md 标签页直接切换到编辑器（需已开启「允许访问文件网址」）。
+ */
+async function renderOpenLocalMarkdownTabs(): Promise<void> {
+  if (!(await chrome.extension.isAllowedFileSchemeAccess())) return
+  const tabs = await chrome.tabs.query({ url: LOCAL_MD_MATCHES })
+  await Promise.all(
+    tabs
+      .filter((t) => t.id != null && isLocalMarkdownUrl(t.url))
+      .map((t) => chrome.tabs.update(t.id!, { url: viewerUrl(t.url) })),
+  )
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  void renderOpenLocalMarkdownTabs().catch((err: unknown) => console.warn('[md-clip] 切换已打开的 .md 标签页失败', err))
+})
 
 chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
   let task: Promise<MessageResponse>
