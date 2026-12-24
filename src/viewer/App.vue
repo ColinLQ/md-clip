@@ -12,6 +12,8 @@ import {
   writeToHandle,
 } from './file-io'
 import { renderMarkdown } from './markdown'
+import { THEMES, loadTheme, saveTheme } from './themes'
+import type { ThemeId } from './themes'
 
 type Mode = 'preview' | 'split' | 'edit'
 const MODES: { value: Mode; label: string }[] = [
@@ -51,6 +53,9 @@ const fileName = ref('未命名.md')
 const sourceUrl = ref('') // file:// 来源，用于补全相对图片路径
 const handle = shallowRef<FileSystemFileHandle | null>(null)
 const mode = ref<Mode>('split')
+const theme = ref<ThemeId>(loadTheme())
+const themeSwatch = computed(() => THEMES.find((t) => t.id === theme.value)?.swatch)
+watch(theme, saveTheme)
 const html = ref('')
 const busy = ref(false)
 const dragging = ref(false)
@@ -299,6 +304,7 @@ onBeforeUnmount(() => {
   <div
     class="app"
     :data-mode="mode"
+    :data-theme="theme"
     @dragenter="onDragEnter"
     @dragleave="onDragLeave"
     @dragover="onDragOver"
@@ -327,6 +333,13 @@ onBeforeUnmount(() => {
           {{ m.label }}
         </button>
       </div>
+
+      <label class="theme-picker" title="预览主题（导出 PDF 时沿用）">
+        <span class="swatch" :style="{ background: themeSwatch }" />
+        <select v-model="theme" aria-label="预览主题">
+          <option v-for="t in THEMES" :key="t.id" :value="t.id">{{ t.label }}</option>
+        </select>
+      </label>
 
       <div class="group">
         <button title="在打印对话框中选择「另存为 PDF」(Ctrl/⌘+P)" @click="exportPdf">导出 PDF</button>
