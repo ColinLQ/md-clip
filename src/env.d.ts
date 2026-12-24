@@ -14,3 +14,17 @@ declare module 'turndown-plugin-gfm' {
   export const strikethrough: (service: TurndownService) => void
   export const taskListItems: (service: TurndownService) => void
 }
+
+// File System Access API：TS 自带 DOM 类型尚未收录的部分（Chrome 已支持）
+type MdFilePickerType = { description?: string; accept: Record<string, string[]> }
+interface Window {
+  showOpenFilePicker(options?: { types?: MdFilePickerType[]; multiple?: boolean }): Promise<FileSystemFileHandle[]>
+  showSaveFilePicker(options?: { suggestedName?: string; types?: MdFilePickerType[] }): Promise<FileSystemFileHandle>
+}
+interface FileSystemHandle {
+  queryPermission(descriptor?: { mode?: 'read' | 'readwrite' }): Promise<PermissionState>
+  requestPermission(descriptor?: { mode?: 'read' | 'readwrite' }): Promise<PermissionState>
+}
+interface DataTransferItem {
+  getAsFileSystemHandle?(): Promise<FileSystemHandle | null>
+}

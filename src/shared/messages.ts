@@ -2,6 +2,7 @@
 export type MessageMap = {
   COPY_ARTICLE: undefined // popup/快捷键 → background → content：提取正文并复制
   TOGGLE_PICKER: undefined // popup → background → content：进入/退出选取模式
+  OPEN_LOCAL_MARKDOWN: { url: string; text: string } // file:// 的 .md 页面 → background：切换到编辑器渲染
 }
 export type MessageType = keyof MessageMap
 export type Message = { [K in MessageType]: { type: K; payload: MessageMap[K] } }[MessageType]
@@ -15,10 +16,19 @@ export type ContentCommand =
 export type MessageResponse<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 export type CopyResult = MessageResponse<{ chars: number; markdown?: string } | { active: boolean }>
 
+/** 编辑器页面在扩展包内的路径（CRXJS 保持源码路径） */
+export const VIEWER_PATH = 'src/viewer/index.html'
+
+/** 把 file:// 页面读到的原文暂存到 chrome.storage.session 的键 */
+export const localDocKey = (id: string): string => `local-doc:${id}`
+
 /** popup 发消息到 background。扩展已重载等异常也返回 ok:false，不抛 */
-export async function sendMessage(type: MessageType): Promise<MessageResponse> {
+export async function sendMessage<K extends MessageType>(
+  type: K,
+  ...payload: MessageMap[K] extends undefined ? [] : [MessageMap[K]]
+): Promise<MessageResponse> {
   try {
-    return (await chrome.runtime.sendMessage({ type })) as MessageResponse
+    return (await chrome.runtime.sendMessage({ type, payload: payload[0] })) as MessageResponse
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     const stale = !chrome.runtime?.id || /context invalidated|message port closed/i.test(msg)

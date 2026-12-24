@@ -5,7 +5,7 @@ export default defineManifest({
   manifest_version: 3,
   name: 'md-clip',
   version: pkg.version,
-  description: '一键复制网页内容为 Markdown：智能提取正文，或点选任意节点',
+  description: '一键复制网页内容为 Markdown；在浏览器中打开、编辑本地 Markdown 文件并导出 PDF / Word',
   icons: {
     16: 'public/icons/16.png',
     48: 'public/icons/48.png',
@@ -22,8 +22,17 @@ export default defineManifest({
     service_worker: 'src/background/index.ts',
     type: 'module',
   },
-  // 无 host_permissions、无声明式 content_scripts：用户触发时经 activeTab 按需注入
-  permissions: ['activeTab', 'scripting'],
+  // 复制功能：无网页 host 权限，用户触发时经 activeTab 按需注入。
+  // 本地 Markdown：仅对 file:// 的 .md 文件声明 content script（需用户在扩展详情页开启「允许访问文件网址」）。
+  permissions: ['activeTab', 'scripting', 'storage'],
+  host_permissions: ['file:///*'],
+  content_scripts: [
+    {
+      matches: ['file:///*.md', 'file:///*.MD', 'file:///*.markdown', 'file:///*.mdown', 'file:///*.mkd'],
+      js: ['src/local-md/index.ts'],
+      run_at: 'document_idle',
+    },
+  ],
   commands: {
     'copy-article': {
       suggested_key: { default: 'Ctrl+Shift+M', mac: 'Command+Shift+M' },

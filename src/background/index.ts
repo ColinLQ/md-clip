@@ -1,8 +1,9 @@
-// background：popup/快捷键 → content 的统一转发与按需注入。
+// background：popup/快捷键 → content 的统一转发与按需注入；本地 .md 文件 → 编辑器页面。
 // 先尝试发消息；未注入（Receiving end does not exist）→ executeScript 注入后重试；
 // 受限页（chrome:// 等）注入失败 → 注入独立函数弹出「此页面不支持」。
 import contentScript from '../content/index?script'
-import type { ContentCommand, Message, MessageResponse } from '../shared/messages'
+import { VIEWER_PATH, localDocKey } from '../shared/messages'
+import type { ContentCommand, Message, MessageMap, MessageResponse } from '../shared/messages'
 
 /** 向当前活动标签页转发指令，返回 content 的统一响应 */
 async function forwardToActiveTab(command: ContentCommand): Promise<MessageResponse> {
@@ -51,13 +52,39 @@ async function injectUnsupportedToast(tabId: number): Promise<void> {
   } catch { /* 提示也失败就算了 */ }
 }
 
-chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-  const command: ContentCommand =
-    message.type === 'COPY_ARTICLE'
-      ? { type: 'COPY_ARTICLE', writeClipboard: false } // popup 路径：popup 持有焦点，由 popup 写剪贴板
-      : { type: 'TOGGLE_PICKER' }
-  void forwardToActiveTab(command).then(sendResponse, () =>
-    sendResponse({ ok: false, error: '内部错误' }),
+/** 本地 .md 文件：原文暂存到 session 存储，把该标签页切换到编辑器渲染 */
+async function openLocalMarkdown(
+  tabId: number,
+  payload: MessageMap['OPEN_LOCAL_MARKDOWN'],
+): Promise<MessageResponse> {
+  const id = crypto.randomUUID()
+  await chrome.storage.session.set({ [localDocKey(id)]: payload })
+  const query = new URLSearchParams({ doc: id, src: payload.url })
+  await chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`${VIEWER_PATH}?${query}`) })
+  return { ok: true, data: null }
+}
+
+chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
+  let task: Promise<MessageResponse>
+  switch (message.type) {
+    case 'COPY_ARTICLE':
+      // popup 路径：popup 持有焦点，由 popup 写剪贴板
+      task = forwardToActiveTab({ type: 'COPY_ARTICLE', writeClipboard: false })
+      break
+    case 'TOGGLE_PICKER':
+      task = forwardToActiveTab({ type: 'TOGGLE_PICKER' })
+      break
+    case 'OPEN_LOCAL_MARKDOWN': {
+      const tabId = sender.tab?.id
+      if (tabId == null) return false
+      task = openLocalMarkdown(tabId, message.payload)
+      break
+    }
+    default:
+      return false
+  }
+  void task.then(sendResponse, (err: unknown) =>
+    sendResponse({ ok: false, error: err instanceof Error ? err.message : '内部错误' }),
   )
   return true // 异步 sendResponse
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { sendMessage } from '../shared/messages'
+import { VIEWER_PATH, sendMessage } from '../shared/messages'
 import type { CopyResult } from '../shared/messages'
 
 const status = ref('')
@@ -23,6 +23,11 @@ async function copyArticle(): Promise<void> {
   busy.value = false
 }
 
+async function openEditor(): Promise<void> {
+  await chrome.tabs.create({ url: chrome.runtime.getURL(VIEWER_PATH) })
+  window.close()
+}
+
 async function togglePicker(): Promise<void> {
   busy.value = true
   const res = (await sendMessage('TOGGLE_PICKER')) as CopyResult
@@ -41,8 +46,10 @@ async function togglePicker(): Promise<void> {
     <h1>md-clip</h1>
     <button :disabled="busy" @click="copyArticle">复制正文</button>
     <button :disabled="busy" @click="togglePicker">选择节点复制</button>
+    <button @click="openEditor">打开 Markdown 编辑器</button>
     <p class="status">{{ status }}</p>
     <p class="hint">快捷键 Cmd/Ctrl+Shift+M：复制正文</p>
+    <p class="hint">在浏览器打开本地 .md 文件会自动渲染</p>
   </main>
 </template>
 
