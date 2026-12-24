@@ -4,9 +4,12 @@ Chrome 浏览器插件——一键复制网页内容为 Markdown：智能提取�
 
 ## 开发
 
+Node 与 pnpm 版本由 `.tool-versions` 规定（asdf / mise 自动切换）；`package.json` 的 `packageManager` 字段与之一致，供 corepack 使用。
+
 ```bash
-npm install
-npm run dev        # Vite dev server + HMR，构建产物输出到 dist/
+asdf install       # 首次：安装 .tool-versions 中的 nodejs / pnpm
+pnpm install
+pnpm dev        # Vite dev server + HMR，构建产物输出到 dist/
 ```
 
 在 Chrome 打开 `chrome://extensions` → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择本项目的 `dist/` 目录。之后改代码自动热更新（background 改动会触发扩展自动 reload）。
@@ -14,8 +17,8 @@ npm run dev        # Vite dev server + HMR，构建产物输出到 dist/
 ## 构建 / 测试
 
 ```bash
-npm run build      # vue-tsc 类型检查 + vite 生产构建 → dist/
-npm test           # Vitest 单元测试（converter / extractor）
+pnpm build         # vue-tsc 类型检查 + vite 生产构建 → dist/
+pnpm test          # Vitest 单元测试（converter / extractor）
 ```
 
 ## 使用
