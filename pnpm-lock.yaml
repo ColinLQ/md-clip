@@ -170,8 +170,8 @@ importers:
         specifier: ^0.6.0
         version: 0.6.0
       docx:
-        specifier: ^9.20.0
-        version: 9.20.0
+        specifier: 9.19.0
+        version: 9.19.0
       dompurify:
         specifier: ^3.5.2
         version: 3.5.2
@@ -556,8 +556,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  docx@9.20.0:
-    resolution: {integrity: sha512-TQiRiUtE806cqq/T7PiRM7rFJzU51a2VMreI6jK8b5KnBJ3/qUc0wanG323+56QjkChAaSX0tKdlCxJsUzll0A==}
+  docx@9.19.0:
+    resolution: {integrity: sha512-tv1RhWPobDAlXqEM+zM1d1APfp30Z43q861EWkUsCdaB1nnfL03aRO4k4oDeFsoCVYTutL9KsQhdOzj/P0obYg==}
     engines: {node: '>=16'}
 
   dom-serializer@2.0.0:
@@ -1345,7 +1345,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  docx@9.20.0:
+  docx@9.19.0:
     dependencies:
       '@types/node': 26.6.12
       fflate: 0.8.4
