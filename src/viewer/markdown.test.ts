@@ -48,7 +48,14 @@ describe('主题所需结构', () => {
   it('自带编号的标题加 numbered 标记', () => {
     const html = renderMarkdown('## 一、资料\n\n### 1.1 交付\n\n## 第二章 计划\n\n### （三）说明\n\n## 背景')
     expect(html.match(/class="numbered"/g)).toHaveLength(4)
-    expect(html).toContain('<h2>背景</h2>')
+    expect(html).toContain('<h2 data-num="3" data-num-pad="03">背景</h2>')
+  })
+
+  it('标题按层级写入章节号 data-num', () => {
+    const html = renderMarkdown('## 甲\n\n### 子\n\n#### 孙\n\n### 子二\n\n## 乙\n\n### 子')
+    const nums = [...html.matchAll(/<h[234] data-num="([\d.]+)"/g)].map((m) => m[1])
+    expect(nums).toEqual(['1', '1.1', '1.1.1', '1.2', '2', '2.1'])
+    expect(html).toContain('data-num-pad="02"')
   })
 
   it('普通引用不受影响', () => {
@@ -58,7 +65,7 @@ describe('主题所需结构', () => {
   it('按二级标题分节，导语留在节外', () => {
     const html = renderMarkdown('# 标题\n\n导语\n\n## 一\n\n甲\n\n## 二\n\n乙')
     expect(html.match(/<section class="md-section">/g)).toHaveLength(2)
-    expect(html).toMatch(/<p>导语<\/p>\s*<section class="md-section"><h2>一<\/h2>/)
+    expect(html).toMatch(/<p>导语<\/p>\s*<section class="md-section"><h2 data-num="1"[^>]*>一<\/h2>/)
   })
 })
 

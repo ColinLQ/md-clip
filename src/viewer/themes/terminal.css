@@ -1,40 +1,43 @@
 /* 终端：复古荧光绿终端窗口。全等宽字体、标题前缀 #、闪烁光标、方括号链接 */
 [data-theme='terminal'] {
-  --pane-bg: #070a07;
+  /* 荧光色（主题色）决定整套配色：琥珀、青色等都由 --md-accent 推导 */
+  --md-accent: #39ff88;
+  --t-ink: var(--md-accent); /* 强调色；打印时压暗 */
+  --t-line: color-mix(in srgb, var(--md-accent) 20%, #0b0b0b);
+  --pane-bg: color-mix(in srgb, var(--md-accent) 2%, #060606);
   --md-width: 900px;
   --md-pad: 64px 44px 44px;
-  --md-bg: #0c120c;
-  --md-frame: 1px solid #1f3a1f;
+  --md-bg: color-mix(in srgb, var(--md-accent) 4%, #0a0a0a);
+  --md-frame: 1px solid var(--t-line);
   --md-radius: 10px;
-  --md-shadow: 0 0 0 1px rgb(57 255 136 / 8%), 0 0 60px rgb(57 255 136 / 7%);
-  --md-fg: #b5f5b5;
-  --md-muted: #6f9f6f;
-  --md-heading: #e2ffe2;
-  --md-accent: #39ff88;
+  --md-shadow: 0 0 0 1px color-mix(in srgb, var(--md-accent) 8%, transparent), 0 0 60px color-mix(in srgb, var(--md-accent) 7%, transparent);
+  --md-fg: color-mix(in srgb, var(--md-accent) 50%, #e6e6e6);
+  --md-muted: color-mix(in srgb, var(--md-accent) 35%, #707070);
+  --md-heading: color-mix(in srgb, var(--md-accent) 18%, #fff);
   --md-link: #5fd7ff;
-  --md-border: #2a4a2a;
-  --md-hr: #2a4a2a;
+  --md-border: color-mix(in srgb, var(--md-accent) 26%, #111);
+  --md-hr: var(--md-border);
   --md-font-body: var(--font-mono);
   --md-size: 14.5px;
-  --md-pre-bg: #050805;
-  --md-pre-fg: #b5f5b5;
-  --md-pre-border: #1f3a1f;
+  --md-pre-bg: color-mix(in srgb, var(--md-accent) 2%, #040404);
+  --md-pre-fg: var(--md-fg);
+  --md-pre-border: var(--t-line);
   --md-pre-radius: 6px;
-  --md-code-bg: #142014;
-  --md-code-fg: #39ff88;
-  --md-quote-fg: #8fbf8f;
-  --md-quote-border: #39ff88;
-  --md-th-bg: #101a10;
-  --md-th-fg: #39ff88;
-  --md-row-alt: #0f170f;
+  --md-code-bg: color-mix(in srgb, var(--md-accent) 9%, #0c0c0c);
+  --md-code-fg: var(--t-ink);
+  --md-quote-fg: color-mix(in srgb, var(--md-accent) 38%, #9a9a9a);
+  --md-quote-border: var(--t-ink);
+  --md-th-bg: color-mix(in srgb, var(--md-accent) 6%, #0c0c0c);
+  --md-th-fg: var(--t-ink);
+  --md-row-alt: color-mix(in srgb, var(--md-accent) 3%, #0b0b0b);
   --md-mark-bg: rgb(255 215 95 / 30%);
-  --md-selection: rgb(57 255 136 / 30%);
+  --md-selection: color-mix(in srgb, var(--md-accent) 30%, transparent);
   --hl-keyword: #5fd7ff;
   --hl-title: #ffd75f;
   --hl-number: #ff875f;
   --hl-string: #d7ff87;
   --hl-builtin: #af87ff;
-  --hl-comment: #4e6e4e;
+  --hl-comment: color-mix(in srgb, var(--md-accent) 25%, #555);
   --hl-tag: #5fd7ff;
   color-scheme: dark;
 }
@@ -46,13 +49,13 @@
   inset: 0 0 auto;
   display: block;
   height: 32px;
-  border-bottom: 1px solid #1f3a1f;
+  border-bottom: 1px solid var(--t-line);
   background:
     radial-gradient(circle at 18px 50%, #ff5f56 5px, transparent 5.5px),
     radial-gradient(circle at 38px 50%, #ffbd2e 5px, transparent 5.5px),
     radial-gradient(circle at 58px 50%, #27c93f 5px, transparent 5.5px),
-    #132013;
-  color: #6f9f6f;
+    color-mix(in srgb, var(--t-ink) 8%, #0d0d0d);
+  color: var(--md-muted);
   font-size: 12px;
   line-height: 32px;
   text-align: center;
@@ -63,16 +66,16 @@
 [data-theme='terminal'] .markdown-body h1 { font-size: 1.6em; border-bottom: 1px dashed var(--md-border); }
 [data-theme='terminal'] .markdown-body h2 { font-size: 1.3em; border: 0; }
 [data-theme='terminal'] .markdown-body h3 { font-size: 1.1em; }
-[data-theme='terminal'] .markdown-body h1::before { content: '# '; color: var(--md-accent); opacity: .7; }
-[data-theme='terminal'] .markdown-body h2::before { content: '## '; color: var(--md-accent); opacity: .7; }
-[data-theme='terminal'] .markdown-body h3::before { content: '### '; color: var(--md-accent); opacity: .7; }
+[data-theme='terminal'] .markdown-body h1::before { content: '# '; color: var(--t-ink); opacity: .7; }
+[data-theme='terminal'] .markdown-body h2::before { content: '## '; color: var(--t-ink); opacity: .7; }
+[data-theme='terminal'] .markdown-body h3::before { content: '### '; color: var(--t-ink); opacity: .7; }
 [data-theme='terminal'] .markdown-body h1::after {
   content: '';
   display: inline-block;
   width: .55em;
   height: 1em;
   margin-left: .25em;
-  background: var(--md-accent);
+  background: var(--t-ink);
   vertical-align: -.12em;
   animation: md-terminal-blink 1.1s steps(1) infinite;
 }
@@ -83,8 +86,8 @@
 [data-theme='terminal'] .markdown-body a { text-decoration: none; }
 [data-theme='terminal'] .markdown-body a::before { content: '['; color: var(--md-muted); }
 [data-theme='terminal'] .markdown-body a::after { content: ']'; color: var(--md-muted); }
-[data-theme='terminal'] .markdown-body ul > li::marker { content: '› '; color: var(--md-accent); }
-[data-theme='terminal'] .markdown-body ol > li::marker { color: var(--md-accent); }
+[data-theme='terminal'] .markdown-body ul > li::marker { content: '› '; color: var(--t-ink); }
+[data-theme='terminal'] .markdown-body ol > li::marker { color: var(--t-ink); }
 [data-theme='terminal'] .markdown-body blockquote { border-left-width: 2px; }
 [data-theme='terminal'] .markdown-body table th,
 [data-theme='terminal'] .markdown-body table td { border-style: dashed; }
@@ -92,29 +95,24 @@
 [data-theme='terminal'] .markdown-body .markdown-alert { border-radius: 0; background: rgb(255 255 255 / 3%); }
 @media print {
   [data-theme='terminal'] {
-    --md-fg: #123312;
-    --md-muted: #4a6a4a;
-    --md-heading: #071f07;
-    --md-accent: #127a3a;
+    --t-ink: color-mix(in srgb, var(--md-accent) 45%, #000);
+    --t-line: color-mix(in srgb, var(--md-accent) 35%, #fff);
+    --md-fg: color-mix(in srgb, var(--md-accent) 12%, #1a1a1a);
+    --md-muted: color-mix(in srgb, var(--md-accent) 20%, #555);
+    --md-heading: color-mix(in srgb, var(--md-accent) 10%, #000);
     --md-link: #0b5a8a;
-    --md-border: #9cbf9c;
-    --md-hr: #9cbf9c;
-    --md-pre-bg: #f3f8f3;
-    --md-pre-fg: #123312;
-    --md-pre-border: #9cbf9c;
-    --md-code-bg: #e6f2e6;
-    --md-code-fg: #127a3a;
-    --md-quote-fg: #3a5a3a;
-    --md-quote-border: #127a3a;
-    --md-th-bg: #e6f2e6;
-    --md-th-fg: #127a3a;
-    --md-row-alt: #f6faf6;
+    --md-border: var(--t-line);
+    --md-pre-bg: color-mix(in srgb, var(--md-accent) 5%, #fff);
+    --md-code-bg: color-mix(in srgb, var(--md-accent) 10%, #fff);
+    --md-quote-fg: color-mix(in srgb, var(--md-accent) 20%, #444);
+    --md-th-bg: color-mix(in srgb, var(--md-accent) 10%, #fff);
+    --md-row-alt: color-mix(in srgb, var(--md-accent) 3%, #fff);
     --hl-keyword: #0b5a8a;
     --hl-title: #8a5a00;
     --hl-number: #b4441a;
     --hl-string: #3f6f00;
     --hl-builtin: #6a3fbf;
-    --hl-comment: #7a907a;
+    --hl-comment: #7a7a7a;
     --hl-tag: #0b5a8a;
     color-scheme: light;
   }

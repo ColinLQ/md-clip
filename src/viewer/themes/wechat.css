@@ -10,22 +10,22 @@
   --md-muted: #888;
   --md-heading: #222;
   --md-accent: #e5557f;
-  --md-link: #e5557f;
-  --md-border: #f2d4dc;
-  --md-hr: #e5557f;
+  --md-link: var(--md-accent);
+  --md-border: color-mix(in srgb, var(--md-accent) 22%, #fff);
+  --md-hr: var(--md-accent);
   --md-size: 15.5px;
   --md-line: 1.85;
   --md-pre-bg: #282c34;
   --md-pre-fg: #abb2bf;
   --md-pre-radius: 10px;
-  --md-code-bg: #fff0f3;
-  --md-code-fg: #e5557f;
-  --md-quote-bg: #fff5f7;
+  --md-code-bg: color-mix(in srgb, var(--md-accent) 8%, #fff);
+  --md-code-fg: var(--md-accent);
+  --md-quote-bg: color-mix(in srgb, var(--md-accent) 6%, #fff);
   --md-quote-fg: #666;
-  --md-th-bg: #e5557f;
+  --md-th-bg: var(--md-accent);
   --md-th-fg: #fff;
-  --md-row-alt: #fff7f9;
-  --md-selection: rgb(229 85 127 / 20%);
+  --md-row-alt: color-mix(in srgb, var(--md-accent) 4%, #fff);
+  --md-selection: color-mix(in srgb, var(--md-accent) 20%, transparent);
   --hl-keyword: #c678dd;
   --hl-title: #61afef;
   --hl-number: #d19a66;
@@ -41,7 +41,7 @@
   margin: .4em auto 1.2em;
   padding: 0 .2em;
   border: 0;
-  background: linear-gradient(transparent 62%, rgb(229 85 127 / 25%) 0);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--md-accent) 25%, transparent) 0);
   font-size: 1.55em;
   text-align: center;
 }
@@ -52,7 +52,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--md-accent);
-  box-shadow: 0 4px 0 rgb(229 85 127 / 25%);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--md-accent) 25%, transparent);
   color: #fff;
   font-size: 1.2em;
 }

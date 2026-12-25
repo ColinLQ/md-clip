@@ -30,16 +30,16 @@
   --hl-comment: #777;
   --hl-tag: #000;
 }
-[data-theme='academic'] .markdown-body { text-align: justify; counter-reset: sec; }
+[data-theme='academic'] .markdown-body { text-align: justify; }
 [data-theme='academic'] .markdown-body h1 { text-align: center; font-size: 1.9em; font-weight: 600; border: 0; margin: 0 0 .4em; }
 /* 标题下第一段作为作者 / 日期行 */
 [data-theme='academic'] .markdown-body h1 + p { text-align: center; text-indent: 0; color: var(--md-muted); margin-bottom: 2.2em; }
-[data-theme='academic'] .markdown-body h2 { counter-reset: subsec; counter-increment: sec; border: 0; padding: 0; margin-top: 1.8em; font-size: 1.35em; }
-[data-theme='academic'] .markdown-body h2:not(.numbered)::before { content: counter(sec) '\2003'; }
-[data-theme='academic'] .markdown-body h3 { counter-reset: subsub; counter-increment: subsec; font-size: 1.15em; }
-[data-theme='academic'] .markdown-body h3:not(.numbered)::before { content: counter(sec) '.' counter(subsec) '\2003'; }
-[data-theme='academic'] .markdown-body h4 { counter-increment: subsub; font-size: 1em; font-style: italic; }
-[data-theme='academic'] .markdown-body h4:not(.numbered)::before { content: counter(sec) '.' counter(subsec) '.' counter(subsub) '\2003'; }
+[data-theme='academic'] .markdown-body h2 { border: 0; padding: 0; margin-top: 1.8em; font-size: 1.35em; }
+[data-theme='academic'] .markdown-body h2:not(.numbered)::before { content: attr(data-num) '\2003'; }
+[data-theme='academic'] .markdown-body h3 { font-size: 1.15em; }
+[data-theme='academic'] .markdown-body h3:not(.numbered)::before { content: attr(data-num) '\2003'; }
+[data-theme='academic'] .markdown-body h4 { font-size: 1em; font-style: italic; }
+[data-theme='academic'] .markdown-body h4:not(.numbered)::before { content: attr(data-num) '\2003'; }
 [data-theme='academic'] .markdown-body > p,
 [data-theme='academic'] .markdown-body .md-section > p { text-indent: 2em; margin-bottom: .6em; }
 [data-theme='academic'] .markdown-body a { text-decoration: none; }

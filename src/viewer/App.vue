@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Markdown 编辑器页面：打开本地文件渲染、分栏在线编辑、保存回原文件、导出 PDF / Word。
+// Markdown 编辑器页面：打开本地文件渲染、分栏在线编辑、保存回原文件、导出 PDF / Word / 图片。
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { localDocKey } from '../shared/messages'
 import {
@@ -12,7 +12,7 @@ import {
   writeToHandle,
 } from './file-io'
 import { renderMarkdown } from './markdown'
-import { THEMES, THEME_GROUPS, loadTheme, saveTheme } from './themes'
+import { THEMES, THEME_GROUPS, loadAccents, loadTheme, saveAccents, saveTheme } from './themes'
 import type { ThemeId } from './themes'
 
 type Mode = 'preview' | 'split' | 'edit'
@@ -27,13 +27,14 @@ const DOCX_TYPES: MdFilePickerType[] = [
     accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] },
   },
 ]
+const PNG_TYPES: MdFilePickerType[] = [{ description: 'PNG 图片', accept: { 'image/png': ['.png'] } }]
 
 const WELCOME = `# 欢迎使用 md-clip Markdown 编辑器
 
 - 点击 **打开**，或把 \`.md\` 文件拖进窗口
 - 在浏览器里直接打开本地 \`file:///…/xxx.md\` 也会自动渲染
 - 左侧编辑、右侧实时预览；\`Ctrl/⌘ + S\` 保存回原文件
-- 右上角可 **导出 PDF** 和 **导出 Word**
+- 右上角可 **导出 PDF**、**导出 Word**，或 **导出图片** 直接复制发送
 
 \`\`\`js
 console.log('Hello, Markdown!')
@@ -62,11 +63,29 @@ function pickTheme(id: ThemeId): void {
   theme.value = id
   themeMenuEl.value?.hidePopover()
 }
+
+// 主题色：只有声明了色板的主题可调，每个主题各记各的
+const accents = ref(loadAccents())
+const accent = computed(() => accents.value[theme.value] ?? themeInfo.value.accents?.[0] ?? '')
+const accentCustomized = computed(() => !!accents.value[theme.value])
+/** 预览区行内样式：覆盖主题 CSS 里的 --md-accent，其余颜色由它推导 */
+const previewStyle = computed<Record<string, string> | undefined>(() => {
+  const custom = accents.value[theme.value]
+  return themeInfo.value.accents && custom ? { '--md-accent': custom } : undefined
+})
+function setAccent(color: string | null): void {
+  const next = { ...accents.value }
+  if (!color || color.toLowerCase() === themeInfo.value.accents?.[0]) delete next[theme.value]
+  else next[theme.value] = color.toLowerCase()
+  accents.value = next
+  saveAccents(next)
+}
 const html = ref('')
 const busy = ref(false)
 const dragging = ref(false)
 const toast = ref<{ text: string; error: boolean } | null>(null)
 
+const imageMenuEl = ref<HTMLElement>()
 const editorEl = ref<HTMLTextAreaElement>()
 const previewPaneEl = ref<HTMLElement>()
 
@@ -193,6 +212,42 @@ async function exportWord(): Promise<void> {
     }
   } catch (err) {
     notify(`导出 Word 失败：${errorText(err)}`, true)
+  } finally {
+    busy.value = false
+  }
+}
+
+/** 按当前主题、主题色生成长图（截图库按需加载） */
+async function makeImage(): Promise<Blob> {
+  render()
+  const { renderMarkdownImage } = await import('./export-image')
+  return renderMarkdownImage({ html: html.value, theme: theme.value, style: previewStyle.value })
+}
+
+async function copyImage(): Promise<void> {
+  imageMenuEl.value?.hidePopover()
+  if (busy.value) return
+  busy.value = true
+  try {
+    // 直接把 Promise 交给剪贴板，生成耗时较长也不会丢失用户手势
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': makeImage() })])
+    notify('图片已复制，可直接粘贴到聊天窗口发送')
+  } catch (err) {
+    notify(`复制图片失败：${errorText(err)}`, true)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function saveImage(): Promise<void> {
+  imageMenuEl.value?.hidePopover()
+  if (busy.value) return
+  busy.value = true
+  try {
+    const saved = await saveAs(makeImage(), `${replaceExt(fileName.value, '')}.png`, PNG_TYPES)
+    if (saved || !('showSaveFilePicker' in window)) notify('已保存图片')
+  } catch (err) {
+    notify(`导出图片失败：${errorText(err)}`, true)
   } finally {
     busy.value = false
   }
@@ -360,7 +415,7 @@ onBeforeUnmount(() => {
                   <h1>标题 Title</h1>
                   <p>正文示例，<strong>重点</strong>与<a>链接</a>。</p>
                   <section class="md-section">
-                    <h2>小节</h2>
+                    <h2 data-num="1" data-num-pad="01">小节</h2>
                     <blockquote><p>引用一段话</p></blockquote>
                     <pre data-lang="js"><code><span class="hljs-keyword">const</span> a = <span class="hljs-number">1</span></code></pre>
                   </section>
@@ -375,7 +430,40 @@ onBeforeUnmount(() => {
         </template>
       </div>
 
+      <template v-if="themeInfo.accents">
+        <button class="accent-btn" popovertarget="accentMenu" :title="`${themeInfo.label}主题的主题色`">
+          <span class="swatch" :style="{ background: accent }" aria-hidden="true" />主题色
+        </button>
+        <div id="accentMenu" class="accent-menu" popover>
+          <div class="swatches" role="radiogroup" aria-label="预设主题色">
+            <button
+              v-for="(c, i) in themeInfo.accents"
+              :key="c"
+              class="swatch-btn"
+              role="radio"
+              :aria-checked="accent === c"
+              :aria-label="i === 0 ? `${c}（默认）` : c"
+              :title="i === 0 ? '默认' : c"
+              :style="{ '--c': c }"
+              @click="setAccent(c)"
+            />
+          </div>
+          <label class="custom-color">
+            <input type="color" :value="accent" @input="setAccent(($event.target as HTMLInputElement).value)" />
+            自定义颜色
+          </label>
+          <button class="reset" :disabled="!accentCustomized" @click="setAccent(null)">恢复默认</button>
+        </div>
+      </template>
+
       <div class="group">
+        <button class="image-btn" popovertarget="imageMenu" :disabled="busy" title="把预览导出为一张长图">
+          导出图片 <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div id="imageMenu" ref="imageMenuEl" class="image-menu" popover>
+          <button @click="copyImage">复制图片<small>粘贴到微信、飞书等直接发送</small></button>
+          <button @click="saveImage">保存为 PNG<small>按当前主题、主题色生成长图</small></button>
+        </div>
         <button title="在打印对话框中选择「另存为 PDF」(Ctrl/⌘+P)" @click="exportPdf">导出 PDF</button>
         <button :disabled="busy" title="导出 Word (.docx)" @click="exportWord">
           {{ busy ? '导出中…' : '导出 Word' }}
@@ -394,7 +482,12 @@ onBeforeUnmount(() => {
           @scroll="onEditorScroll"
         />
       </section>
-      <section ref="previewPaneEl" class="pane preview-pane theme-surface" :data-theme="theme">
+      <section
+        ref="previewPaneEl"
+        class="pane preview-pane theme-surface"
+        :data-theme="theme"
+        :style="previewStyle"
+      >
         <!-- html 已经 DOMPurify 消毒 -->
         <article class="markdown-body" v-html="html" />
       </section>

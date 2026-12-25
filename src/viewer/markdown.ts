@@ -51,8 +51,16 @@ export function renderMarkdown(source: string, opts: RenderOptions = {}): string
       code.classList.add('hljs')
     }
   }
-  // 标题自带编号（1.2 / 一、/ 第三章 …）时打标记，自动编号的主题据此跳过
+  // 章节号写进 data-num（h2: 1，h3: 1.2，h4: 1.2.3），主题用 attr() 显示。
+  // 不用 CSS 计数器：导出图片时截图库会丢弃 counter()。
+  // 标题自带编号（1.2 / 一、/ 第三章 …）时打 .numbered，自动编号的主题据此跳过
+  const num = [0, 0, 0]
   for (const h of root.querySelectorAll('h2, h3, h4')) {
+    const level = Number(h.tagName[1]) - 2
+    num[level]++
+    num.fill(0, level + 1)
+    h.setAttribute('data-num', num.slice(0, level + 1).join('.'))
+    if (level === 0) h.setAttribute('data-num-pad', String(num[0]).padStart(2, '0'))
     if (NUMBERED_HEADING.test(h.textContent ?? '')) h.classList.add('numbered')
   }
   transformAlerts(root)
