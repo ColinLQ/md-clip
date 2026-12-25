@@ -12,6 +12,7 @@ import {
   writeToHandle,
 } from './file-io'
 import { renderMarkdown } from './markdown'
+import { loadHandle, loadSnapshot, readIfPermitted, saveHandle, saveSnapshot } from './session'
 import { THEMES, THEME_GROUPS, loadAccents, loadTheme, saveAccents, saveTheme } from './themes'
 import type { ThemeId } from './themes'
 
@@ -53,7 +54,12 @@ const savedText = ref('')
 const fileName = ref('未命名.md')
 const sourceUrl = ref('') // file:// 来源，用于补全相对图片路径
 const handle = shallowRef<FileSystemFileHandle | null>(null)
-const mode = ref<Mode>('split')
+const MODE_KEY = 'md-clip:view-mode'
+const storedMode = localStorage.getItem(MODE_KEY)
+/** 用户选过的视图模式（刷新、重新打开都沿用）；没选过时按场景给默认值 */
+const preferredMode = MODES.some((m) => m.value === storedMode) ? (storedMode as Mode) : null
+const mode = ref<Mode>(preferredMode ?? 'split')
+watch(mode, (m) => localStorage.setItem(MODE_KEY, m))
 const theme = ref<ThemeId>(loadTheme())
 const themeInfo = computed(() => THEMES.find((t) => t.id === theme.value) ?? THEMES[0])
 const themeMenuEl = ref<HTMLElement>()
@@ -123,6 +129,43 @@ function setDocument(doc: { text: string; name: string; handle?: FileSystemFileH
   render()
 }
 
+// ---------- 刷新后恢复 ----------
+let persistTimer: number | undefined
+function persist(): void {
+  window.clearTimeout(persistTimer)
+  saveSnapshot({
+    name: fileName.value,
+    text: text.value,
+    savedText: savedText.value,
+    url: sourceUrl.value || undefined,
+    hasHandle: !!handle.value,
+  })
+}
+watch([text, savedText, fileName, sourceUrl, handle], () => {
+  window.clearTimeout(persistTimer)
+  persistTimer = window.setTimeout(persist, 300)
+})
+watch(handle, (h) => void saveHandle(h).catch(() => undefined))
+
+/** 恢复本标签页刷新前的文档；没有未保存修改时尽量读取文件最新内容 */
+async function restoreSession(): Promise<boolean> {
+  const snap = loadSnapshot()
+  if (!snap) return false
+  const src = new URLSearchParams(location.search).get('src')
+  if (src && snap.url !== src) return false // 地址已换成别的文件
+  const h = snap.hasHandle ? await loadHandle().catch(() => null) : null
+  if (snap.text === snap.savedText) {
+    const fresh = h ? await readIfPermitted(h) : snap.url ? await readFileUrl(snap.url).catch(() => null) : null
+    if (fresh != null) {
+      setDocument({ text: fresh, name: snap.name, handle: h, url: snap.url })
+      return true
+    }
+  }
+  setDocument({ text: snap.savedText, name: snap.name, handle: h, url: snap.url })
+  text.value = snap.text // 保留未保存的修改
+  return true
+}
+
 function confirmDiscard(): boolean {
   return !dirty.value || window.confirm('当前修改尚未保存，确定要放弃并打开其他文件吗？')
 }
@@ -147,7 +190,7 @@ async function loadFromUrlParams(): Promise<boolean> {
     return false
   }
   setDocument({ text: content, name: fileNameFromUrl(src), url: src })
-  mode.value = 'preview'
+  if (!preferredMode) mode.value = 'preview'
   return true
 }
 
@@ -353,11 +396,13 @@ function onBeforeUnload(e: BeforeUnloadEvent): void {
 onMounted(async () => {
   window.addEventListener('keydown', onGlobalKeydown)
   window.addEventListener('beforeunload', onBeforeUnload)
-  if (!(await loadFromUrlParams())) setDocument({ text: WELCOME, name: '未命名.md' })
+  window.addEventListener('pagehide', persist)
+  if (!(await restoreSession()) && !(await loadFromUrlParams())) setDocument({ text: WELCOME, name: '未命名.md' })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
   window.removeEventListener('beforeunload', onBeforeUnload)
+  window.removeEventListener('pagehide', persist)
 })
 </script>
 
