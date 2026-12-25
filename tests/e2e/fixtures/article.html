@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>测试文章 - 某站点</title></head>
+<body>
+  <nav>首页 · 归档 · 关于</nav>
+  <article>
+    <h1>测试文章</h1>
+    <p id="p1">第一段包含<strong>加粗</strong>和<a href="/link">一个链接</a>，用来检验正文提取与 Markdown 转换是否保留行内格式。</p>
+    <p>第二段文字比较长，这样正文提取算法才会把这里识别为主要内容区域，而不是导航或者页脚。再多写一些文字凑够长度，让可读性评分足够高。</p>
+    <section id="sec">
+      <h2>代码示例</h2>
+      <pre><code class="language-js">const x = 1
+console.log(x)</code></pre>
+      <ul id="list"><li>甲项</li><li>乙项</li></ul>
+    </section>
+    <p>第三段继续补充一些内容，模拟真实文章里常见的多段落结构，帮助提取器判断。</p>
+  </article>
+  <footer>版权所有</footer>
+</body>
+</html>

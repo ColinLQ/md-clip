@@ -1,6 +1,8 @@
 // 刷新后恢复：当前文档快照存 sessionStorage（按标签页、刷新保留），
 // 文件句柄存 IndexedDB（sessionStorage 存不了句柄），刷新后「保存」仍能写回原文件。
 
+import { ensurePermission, idbGet, withStore } from './idb'
+
 export type Snapshot = {
   name: string
   text: string
@@ -14,8 +16,6 @@ export type Snapshot = {
 
 const SNAPSHOT_KEY = 'md-clip:session'
 const TAB_KEY = 'md-clip:tab-id'
-const DB_NAME = 'md-clip'
-const STORE = 'handles'
 /** 关掉的标签页留下的句柄，超过这个时间清理掉 */
 const HANDLE_TTL = 7 * 24 * 3600 * 1000
 
@@ -45,35 +45,12 @@ function tabId(): string {
   return id
 }
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1)
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE)
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
-  })
-}
-
-async function withStore<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
-  const db = await openDb()
-  try {
-    return await new Promise<T | undefined>((resolve, reject) => {
-      const tx = db.transaction(STORE, mode)
-      const req = fn(tx.objectStore(STORE))
-      tx.oncomplete = () => resolve(req ? req.result : undefined)
-      tx.onerror = () => reject(tx.error)
-    })
-  } finally {
-    db.close()
-  }
-}
-
 type HandleRecord = { handle: FileSystemFileHandle; at: number }
 
 /** 记住（或清除）本标签页的文件句柄，顺带清理过期记录 */
 export async function saveHandle(handle: FileSystemFileHandle | null): Promise<void> {
   const id = tabId()
-  await withStore('readwrite', (store) => {
+  await withStore('handles', 'readwrite', (store) => {
     if (handle) store.put({ handle, at: Date.now() } satisfies HandleRecord, id)
     else store.delete(id)
     const cursorReq = store.openCursor()
@@ -88,14 +65,13 @@ export async function saveHandle(handle: FileSystemFileHandle | null): Promise<v
 }
 
 export async function loadHandle(): Promise<FileSystemFileHandle | null> {
-  const rec = await withStore<HandleRecord | undefined>('readonly', (store) => store.get(tabId()))
-  return rec?.handle ?? null
+  return (await idbGet<HandleRecord>('handles', tabId()))?.handle ?? null
 }
 
 /** 已有读权限时直接读取文件最新内容；没有权限（需用户点击才能申请）返回 null */
 export async function readIfPermitted(handle: FileSystemFileHandle): Promise<string | null> {
+  if (!(await ensurePermission(handle, 'read'))) return null
   try {
-    if ((await handle.queryPermission({ mode: 'read' })) !== 'granted') return null
     return await (await handle.getFile()).text()
   } catch {
     return null

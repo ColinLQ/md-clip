@@ -17,9 +17,21 @@ declare module 'turndown-plugin-gfm' {
 
 // File System Access API：TS 自带 DOM 类型尚未收录的部分（Chrome 已支持）
 type MdFilePickerType = { description?: string; accept: Record<string, string[]> }
+type MdPickerStart = FileSystemHandle | 'desktop' | 'documents' | 'downloads' | 'pictures'
 interface Window {
-  showOpenFilePicker(options?: { types?: MdFilePickerType[]; multiple?: boolean }): Promise<FileSystemFileHandle[]>
-  showSaveFilePicker(options?: { suggestedName?: string; types?: MdFilePickerType[] }): Promise<FileSystemFileHandle>
+  showOpenFilePicker(options?: {
+    types?: MdFilePickerType[]
+    multiple?: boolean
+    id?: string
+    startIn?: MdPickerStart
+  }): Promise<FileSystemFileHandle[]>
+  showSaveFilePicker(options?: {
+    suggestedName?: string
+    types?: MdFilePickerType[]
+    id?: string
+    startIn?: MdPickerStart
+  }): Promise<FileSystemFileHandle>
+  showDirectoryPicker(options?: { id?: string; mode?: 'read' | 'readwrite'; startIn?: MdPickerStart }): Promise<FileSystemDirectoryHandle>
 }
 interface FileSystemHandle {
   queryPermission(descriptor?: { mode?: 'read' | 'readwrite' }): Promise<PermissionState>
