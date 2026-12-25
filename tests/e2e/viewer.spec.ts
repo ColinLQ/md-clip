@@ -12,8 +12,40 @@ test.describe('编辑器页面', () => {
     await expect(page.locator('.cm-content')).toBeVisible() // 默认分栏，加载源码编辑器
 
     await page.getByRole('button', { name: '目录' }).click()
+    await page.getByRole('menuitemradio', { name: /固定展开/ }).click()
     await expect(page.locator('.outline li').first()).toContainText('欢迎使用')
     await expect(page.locator('.status-bar')).toContainText(/\d+ 字/)
+  })
+
+  test('目录：收起后悬停展开、点击跳转、刷新后保留方式', async ({ openViewer }) => {
+    const page = await openViewer()
+    await page.getByRole('button', { name: '目录' }).click()
+    await page.getByRole('menuitemradio', { name: /固定展开/ }).click()
+    const pane = page.locator('.outline-pane')
+    await expect(pane).toBeVisible()
+
+    // 面板上的“收起”按钮 → 只剩左侧细条
+    await page.getByRole('button', { name: '收起目录' }).click()
+    const rail = page.locator('.outline-rail')
+    await expect(rail).toBeVisible()
+    await expect(pane).toBeHidden()
+
+    // 鼠标移上去浮出，移开后收回
+    await rail.hover()
+    await expect(pane).toBeVisible()
+    await pane.locator('li').first().getByRole('button').click()
+    await page.mouse.move(900, 400)
+    await expect(pane).toBeHidden()
+
+    // 刷新后仍是收起状态；快捷键切回固定
+    await page.reload()
+    await expect(page.locator('.outline-rail')).toBeVisible()
+    await page.keyboard.press('ControlOrMeta+\\')
+    await expect(page.locator('.outline-rail')).toHaveCount(0)
+    await expect(pane).toBeVisible()
+
+    await page.getByRole('button', { name: '隐藏目录' }).click()
+    await expect(page.locator('.outline-dock')).toHaveCount(0)
   })
 
   test('打开本地文件：前置信息、相对图片、预览模式不加载编辑器', async ({ openViewer, tmpDir }) => {
