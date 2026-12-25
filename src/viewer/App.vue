@@ -12,7 +12,7 @@ import {
   writeToHandle,
 } from './file-io'
 import { renderMarkdown } from './markdown'
-import { THEMES, loadTheme, saveTheme } from './themes'
+import { THEMES, THEME_GROUPS, loadTheme, saveTheme } from './themes'
 import type { ThemeId } from './themes'
 
 type Mode = 'preview' | 'split' | 'edit'
@@ -54,8 +54,14 @@ const sourceUrl = ref('') // file:// 来源，用于补全相对图片路径
 const handle = shallowRef<FileSystemFileHandle | null>(null)
 const mode = ref<Mode>('split')
 const theme = ref<ThemeId>(loadTheme())
-const themeSwatch = computed(() => THEMES.find((t) => t.id === theme.value)?.swatch)
+const themeInfo = computed(() => THEMES.find((t) => t.id === theme.value) ?? THEMES[0])
+const themeMenuEl = ref<HTMLElement>()
 watch(theme, saveTheme)
+
+function pickTheme(id: ThemeId): void {
+  theme.value = id
+  themeMenuEl.value?.hidePopover()
+}
 const html = ref('')
 const busy = ref(false)
 const dragging = ref(false)
@@ -304,7 +310,7 @@ onBeforeUnmount(() => {
   <div
     class="app"
     :data-mode="mode"
-    :data-theme="theme"
+    :data-dark="themeInfo.dark ? '' : undefined"
     @dragenter="onDragEnter"
     @dragleave="onDragLeave"
     @dragover="onDragOver"
@@ -334,12 +340,40 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <label class="theme-picker" title="预览主题（导出 PDF 时沿用）">
-        <span class="swatch" :style="{ background: themeSwatch }" />
-        <select v-model="theme" aria-label="预览主题">
-          <option v-for="t in THEMES" :key="t.id" :value="t.id">{{ t.label }}</option>
-        </select>
-      </label>
+      <button class="theme-btn" popovertarget="themeMenu" title="预览主题（导出 PDF 时沿用）">
+        主题：{{ themeInfo.label }} <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div id="themeMenu" ref="themeMenuEl" class="theme-menu" popover>
+        <template v-for="group in THEME_GROUPS" :key="group">
+          <h3>{{ group }}</h3>
+          <div class="theme-grid" role="radiogroup" :aria-label="`${group}主题`">
+            <button
+              v-for="t in THEMES.filter((x) => x.group === group)"
+              :key="t.id"
+              class="theme-card"
+              role="radio"
+              :aria-checked="theme === t.id"
+              @click="pickTheme(t.id)"
+            >
+              <span class="theme-thumb theme-surface" :data-theme="t.id" aria-hidden="true">
+                <span class="markdown-body">
+                  <h1>标题 Title</h1>
+                  <p>正文示例，<strong>重点</strong>与<a>链接</a>。</p>
+                  <section class="md-section">
+                    <h2>小节</h2>
+                    <blockquote><p>引用一段话</p></blockquote>
+                    <pre data-lang="js"><code><span class="hljs-keyword">const</span> a = <span class="hljs-number">1</span></code></pre>
+                  </section>
+                </span>
+              </span>
+              <span class="meta">
+                <span class="name">{{ t.label }}</span>
+                <span class="desc">{{ t.desc }}</span>
+              </span>
+            </button>
+          </div>
+        </template>
+      </div>
 
       <div class="group">
         <button title="在打印对话框中选择「另存为 PDF」(Ctrl/⌘+P)" @click="exportPdf">导出 PDF</button>
@@ -360,7 +394,7 @@ onBeforeUnmount(() => {
           @scroll="onEditorScroll"
         />
       </section>
-      <section ref="previewPaneEl" class="pane preview-pane">
+      <section ref="previewPaneEl" class="pane preview-pane theme-surface" :data-theme="theme">
         <!-- html 已经 DOMPurify 消毒 -->
         <article class="markdown-body" v-html="html" />
       </section>

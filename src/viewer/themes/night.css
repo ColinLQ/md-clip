@@ -1,0 +1,65 @@
+/* 夜间：GitHub 深色 */
+[data-theme='night'] {
+  --pane-bg: #0d1117;
+  --md-bg: #161b22;
+  --md-frame: 1px solid #30363d;
+  --md-fg: #c9d1d9;
+  --md-muted: #8b949e;
+  --md-heading: #e6edf3;
+  --md-accent: #58a6ff;
+  --md-link: #58a6ff;
+  --md-border: #30363d;
+  --md-hr: #30363d;
+  --md-pre-bg: #0d1117;
+  --md-pre-fg: #c9d1d9;
+  --md-pre-border: #30363d;
+  --md-code-bg: rgb(110 118 129 / 40%);
+  --md-code-fg: #e6edf3;
+  --md-quote-fg: #8b949e;
+  --md-quote-border: #3d444d;
+  --md-th-bg: #21262d;
+  --md-row-alt: #1c2128;
+  --md-mark-bg: rgb(187 128 9 / 15%);
+  --md-selection: rgb(56 139 253 / 40%);
+  --hl-keyword: #ff7b72;
+  --hl-title: #d2a8ff;
+  --hl-number: #79c0ff;
+  --hl-string: #a5d6ff;
+  --hl-builtin: #ffa657;
+  --hl-comment: #8b949e;
+  --hl-tag: #7ee787;
+  color-scheme: dark;
+}
+[data-theme='night'] .markdown-body .markdown-alert { background: color-mix(in srgb, var(--alert) 12%, transparent); }
+[data-theme='night'] .markdown-body .markdown-alert-note { --alert: #4493f8; }
+[data-theme='night'] .markdown-body .markdown-alert-tip { --alert: #3fb950; }
+[data-theme='night'] .markdown-body .markdown-alert-important { --alert: #ab7df8; }
+[data-theme='night'] .markdown-body .markdown-alert-warning { --alert: #d29922; }
+[data-theme='night'] .markdown-body .markdown-alert-caution { --alert: #f85149; }
+@media print {
+  [data-theme='night'] {
+    --md-fg: #1f2328;
+    --md-muted: #59636e;
+    --md-heading: #1f2328;
+    --md-link: #0969da;
+    --md-border: #d1d9e0;
+    --md-hr: #d1d9e0;
+    --md-pre-bg: #f6f8fa;
+    --md-pre-fg: #1f2328;
+    --md-pre-border: transparent;
+    --md-code-bg: rgb(129 139 152 / 15%);
+    --md-code-fg: inherit;
+    --md-quote-fg: #59636e;
+    --md-quote-border: #d1d9e0;
+    --md-th-bg: #f6f8fa;
+    --md-row-alt: #f6f8fa;
+    --hl-keyword: #cf222e;
+    --hl-title: #8250df;
+    --hl-number: #0550ae;
+    --hl-string: #0a3069;
+    --hl-builtin: #953800;
+    --hl-comment: #6e7781;
+    --hl-tag: #116329;
+    color-scheme: light;
+  }
+}

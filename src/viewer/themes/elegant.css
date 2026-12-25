@@ -1,0 +1,71 @@
+/* 雅致：中式书卷。宣纸底色、宋体、朱砂点缀、楷体引文、上下双线表格 */
+[data-theme='elegant'] {
+  --pane-bg: #ebe4d6;
+  --md-width: 820px;
+  --md-pad: 64px 72px;
+  --md-bg: #fffdf7;
+  --md-frame: 1px solid #e6dccb;
+  --md-radius: 4px;
+  --md-shadow: 0 1px 2px rgb(80 60 30 / 8%), 0 10px 30px rgb(80 60 30 / 10%);
+  --md-fg: #3a3631;
+  --md-muted: #8a8174;
+  --md-heading: #2a2622;
+  --md-accent: #a23b2c;
+  --md-link: #a23b2c;
+  --md-border: #e6dccb;
+  --md-hr: #d9ccb6;
+  --md-font-body: var(--font-serif);
+  --md-size: 17px;
+  --md-line: 1.95;
+  --md-pre-bg: #f6f0e4;
+  --md-pre-fg: #3a3631;
+  --md-pre-border: #e6dccb;
+  --md-pre-radius: 4px;
+  --md-code-bg: #f3ebdc;
+  --md-code-fg: #a23b2c;
+  --md-quote-bg: #f8f2e6;
+  --md-quote-fg: #5e564c;
+  --md-quote-border: #a23b2c;
+  --md-th-bg: #f3ebdc;
+  --md-row-alt: #fbf6ec;
+  --md-selection: rgb(162 59 44 / 15%);
+  --hl-keyword: #a23b2c;
+  --hl-title: #6d4c8d;
+  --hl-number: #9a6a1f;
+  --hl-string: #4d7a3a;
+  --hl-builtin: #9a6a1f;
+  --hl-comment: #a09583;
+  --hl-tag: #2f6b6b;
+}
+[data-theme='elegant'] .markdown-body h1 { text-align: center; letter-spacing: .12em; border: 0; padding: 0; margin-bottom: 1.4em; font-size: 2em; }
+[data-theme='elegant'] .markdown-body h1::after {
+  content: '';
+  display: block;
+  width: 140px;
+  height: 10px;
+  margin: .6em auto 0;
+  background:
+    radial-gradient(circle, var(--md-accent) 3px, transparent 3.5px) center / 10px 10px no-repeat,
+    linear-gradient(var(--md-hr), var(--md-hr)) left center / 60px 1px no-repeat,
+    linear-gradient(var(--md-hr), var(--md-hr)) right center / 60px 1px no-repeat;
+}
+[data-theme='elegant'] .markdown-body h2 { border: 0; padding: 0; margin-top: 2em; font-size: 1.45em; letter-spacing: .06em; }
+/* 二级标题前的朱砂印章方块 */
+[data-theme='elegant'] .markdown-body h2::before {
+  content: '';
+  display: inline-block;
+  width: .55em;
+  height: .55em;
+  margin-right: .55em;
+  background: var(--md-accent);
+  transform: rotate(45deg) translateY(-.12em);
+}
+[data-theme='elegant'] .markdown-body h3 { letter-spacing: .04em; }
+[data-theme='elegant'] .markdown-body > p,
+[data-theme='elegant'] .markdown-body .md-section > p { text-indent: 2em; text-align: justify; }
+[data-theme='elegant'] .markdown-body blockquote { font-family: var(--font-kai); font-size: 1.05em; border-left-width: 3px; }
+[data-theme='elegant'] .markdown-body table { border-top: 2px solid var(--md-accent); border-bottom: 2px solid var(--md-accent); }
+[data-theme='elegant'] .markdown-body table th,
+[data-theme='elegant'] .markdown-body table td { border-left: 0; border-right: 0; }
+[data-theme='elegant'] .markdown-body hr { height: auto; background: none; border: 0; text-align: center; overflow: visible; color: var(--md-accent); }
+[data-theme='elegant'] .markdown-body hr::after { content: '❀'; }

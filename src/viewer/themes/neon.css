@@ -1,0 +1,101 @@
+/* 霓虹：赛博朋克。紫青光晕背景、渐变发光标题、发光代码框 */
+[data-theme='neon'] {
+  --pane-bg:
+    radial-gradient(1100px 600px at 5% -10%, #3b0764 0, transparent 60%),
+    radial-gradient(900px 520px at 110% 15%, #0e5a70 0, transparent 55%),
+    #0b0614;
+  --md-width: 880px;
+  --md-pad: 48px 52px;
+  --md-bg: rgb(18 10 32 / 78%);
+  --md-frame: 1px solid rgb(168 85 247 / 35%);
+  --md-radius: 16px;
+  --md-shadow: 0 0 0 1px rgb(236 72 153 / 12%), 0 20px 60px rgb(168 85 247 / 25%);
+  --md-fg: #e4dcf5;
+  --md-muted: #a898c8;
+  --md-heading: #fff;
+  --md-accent: #f0abfc;
+  --md-link: #67e8f9;
+  --md-border: rgb(168 85 247 / 30%);
+  --md-hr: rgb(168 85 247 / 40%);
+  --md-pre-bg: rgb(5 2 12 / 85%);
+  --md-pre-fg: #e4dcf5;
+  --md-pre-border: rgb(34 211 238 / 35%);
+  --md-pre-radius: 12px;
+  --md-code-bg: rgb(168 85 247 / 20%);
+  --md-code-fg: #f0abfc;
+  --md-quote-bg: rgb(168 85 247 / 8%);
+  --md-quote-fg: #cbbde6;
+  --md-quote-border: #a855f7;
+  --md-th-bg: rgb(168 85 247 / 25%);
+  --md-th-fg: #fff;
+  --md-row-alt: rgb(255 255 255 / 3%);
+  --md-mark-bg: rgb(236 72 153 / 35%);
+  --md-selection: rgb(236 72 153 / 35%);
+  --hl-keyword: #ff7edb;
+  --hl-title: #36f9f6;
+  --hl-number: #f97e72;
+  --hl-string: #ffe261;
+  --hl-builtin: #fede5d;
+  --hl-comment: #848bbd;
+  --hl-tag: #72f1b8;
+  color-scheme: dark;
+}
+[data-theme='neon'] .markdown-body { backdrop-filter: blur(6px); }
+[data-theme='neon'] .markdown-body h1 {
+  border: 0;
+  background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgb(168 85 247 / 45%));
+  font-size: 2.4em;
+  font-weight: 800;
+}
+[data-theme='neon'] .markdown-body h2 {
+  padding-bottom: .35em;
+  border: 0;
+  background: linear-gradient(90deg, #a855f7, #22d3ee) left bottom / 88px 3px no-repeat;
+  text-shadow: 0 0 14px rgb(168 85 247 / 65%);
+}
+[data-theme='neon'] .markdown-body h3 { color: #67e8f9; }
+[data-theme='neon'] .markdown-body strong { color: var(--md-accent); }
+[data-theme='neon'] .markdown-body pre { box-shadow: 0 0 22px rgb(34 211 238 / 14%), inset 0 0 22px rgb(168 85 247 / 8%); }
+[data-theme='neon'] .markdown-body code { border-radius: 5px; }
+[data-theme='neon'] .markdown-body blockquote { border-left: 3px solid; border-image: linear-gradient(#22d3ee, #ec4899) 1; }
+[data-theme='neon'] .markdown-body hr { height: 2px; background: linear-gradient(90deg, transparent, #a855f7, #22d3ee, transparent); }
+[data-theme='neon'] .markdown-body .markdown-alert { background: color-mix(in srgb, var(--alert) 14%, transparent); }
+[data-theme='neon'] .markdown-body .markdown-alert-title { filter: brightness(1.5); }
+@media print {
+  [data-theme='neon'] {
+    --md-fg: #2a2140;
+    --md-muted: #6b5a8e;
+    --md-heading: #1a1030;
+    --md-accent: #a21caf;
+    --md-link: #0e7490;
+    --md-border: #e3d5f5;
+    --md-hr: #d8c4f2;
+    --md-pre-bg: #faf5ff;
+    --md-pre-fg: #2a2140;
+    --md-pre-border: #e3d5f5;
+    --md-code-bg: #f5ecff;
+    --md-code-fg: #a21caf;
+    --md-quote-bg: #faf5ff;
+    --md-quote-fg: #4c3d6e;
+    --md-th-bg: #efe3fd;
+    --md-th-fg: #3b0764;
+    --md-row-alt: #fcf9ff;
+    --hl-keyword: #c026d3;
+    --hl-title: #0e7490;
+    --hl-number: #c2410c;
+    --hl-string: #a16207;
+    --hl-builtin: #b45309;
+    --hl-comment: #8b84ad;
+    --hl-tag: #047857;
+    color-scheme: light;
+  }
+  [data-theme='neon'] .markdown-body { backdrop-filter: none; }
+  [data-theme='neon'] .markdown-body h1 { filter: none; }
+  [data-theme='neon'] .markdown-body h2 { text-shadow: none; }
+  [data-theme='neon'] .markdown-body h3 { color: #0e7490; }
+  [data-theme='neon'] .markdown-body pre { box-shadow: none; }
+}

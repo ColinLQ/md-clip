@@ -45,12 +45,62 @@ export function renderMarkdown(source: string, opts: RenderOptions = {}): string
   }
   for (const code of root.querySelectorAll<HTMLElement>('pre > code')) {
     const lang = /language-([\w-]+)/.exec(code.className)?.[1]
+    if (lang) code.parentElement?.setAttribute('data-lang', lang) // 供主题显示语言标签
     if (lang && hljs.getLanguage(lang)) {
       code.innerHTML = hljs.highlight(code.textContent ?? '', { language: lang }).value
       code.classList.add('hljs')
     }
   }
+  // 标题自带编号（1.2 / 一、/ 第三章 …）时打标记，自动编号的主题据此跳过
+  for (const h of root.querySelectorAll('h2, h3, h4')) {
+    if (NUMBERED_HEADING.test(h.textContent ?? '')) h.classList.add('numbered')
+  }
+  transformAlerts(root)
+  wrapSections(root)
   return tpl.innerHTML
+}
+
+const NUMBERED_HEADING = /^\s*(\d+(\.\d+)*[.、\s]|[一二三四五六七八九十百零]+[、.．]|[（(][一二三四五六七八九十\d]+[)）]|第[一二三四五六七八九十百零\d]+[章节部分篇条])/
+
+const ALERTS: Record<string, string> = {
+  NOTE: '说明',
+  TIP: '提示',
+  IMPORTANT: '重要',
+  WARNING: '警告',
+  CAUTION: '注意',
+}
+
+/** GitHub 提示块：> [!NOTE] … → <div class="markdown-alert markdown-alert-note"> */
+function transformAlerts(root: DocumentFragment): void {
+  for (const quote of root.querySelectorAll('blockquote')) {
+    const first = quote.firstElementChild
+    if (first?.tagName !== 'P') continue
+    const m = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i.exec(first.innerHTML)
+    if (!m) continue
+    const type = m[1].toUpperCase()
+    first.innerHTML = first.innerHTML.slice(m[0].length).replace(/^<br\s*\/?>\s*/i, '')
+    if (!first.innerHTML.trim()) first.remove()
+    const alert = document.createElement('div')
+    alert.className = `markdown-alert markdown-alert-${type.toLowerCase()}`
+    const title = document.createElement('p')
+    title.className = 'markdown-alert-title'
+    title.textContent = ALERTS[type]
+    alert.append(title, ...quote.childNodes)
+    quote.replaceWith(alert)
+  }
+}
+
+/** 每个二级标题及其后的内容包进 <section class="md-section">，供卡片、分栏等主题排版 */
+function wrapSections(root: DocumentFragment): void {
+  let section: HTMLElement | null = null
+  for (const node of [...root.childNodes]) {
+    if (node instanceof HTMLElement && node.tagName === 'H2') {
+      section = document.createElement('section')
+      section.className = 'md-section'
+      node.before(section)
+    }
+    if (section) section.append(node)
+  }
 }
 
 /** 取第一个一级标题作为文档标题，没有则返回空串 */

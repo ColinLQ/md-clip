@@ -1,0 +1,98 @@
+/* 公众号：手机文章排版。窄版居中、色块标题、引用卡片、Mac 窗口样式代码块 */
+[data-theme='wechat'] {
+  --pane-bg: #ededed;
+  --md-width: 677px;
+  --md-pad: 36px 28px;
+  --md-frame: 0;
+  --md-radius: 12px;
+  --md-shadow: 0 6px 24px rgb(0 0 0 / 6%);
+  --md-fg: #3f3f3f;
+  --md-muted: #888;
+  --md-heading: #222;
+  --md-accent: #e5557f;
+  --md-link: #e5557f;
+  --md-border: #f2d4dc;
+  --md-hr: #e5557f;
+  --md-size: 15.5px;
+  --md-line: 1.85;
+  --md-pre-bg: #282c34;
+  --md-pre-fg: #abb2bf;
+  --md-pre-radius: 10px;
+  --md-code-bg: #fff0f3;
+  --md-code-fg: #e5557f;
+  --md-quote-bg: #fff5f7;
+  --md-quote-fg: #666;
+  --md-th-bg: #e5557f;
+  --md-th-fg: #fff;
+  --md-row-alt: #fff7f9;
+  --md-selection: rgb(229 85 127 / 20%);
+  --hl-keyword: #c678dd;
+  --hl-title: #61afef;
+  --hl-number: #d19a66;
+  --hl-string: #98c379;
+  --hl-builtin: #e6c07b;
+  --hl-comment: #7f848e;
+  --hl-tag: #e06c75;
+}
+[data-theme='wechat'] .markdown-body { letter-spacing: .03em; }
+[data-theme='wechat'] .markdown-body p { text-align: justify; margin: 1.1em 0; }
+[data-theme='wechat'] .markdown-body h1 {
+  display: table;
+  margin: .4em auto 1.2em;
+  padding: 0 .2em;
+  border: 0;
+  background: linear-gradient(transparent 62%, rgb(229 85 127 / 25%) 0);
+  font-size: 1.55em;
+  text-align: center;
+}
+[data-theme='wechat'] .markdown-body h2 {
+  display: table;
+  margin: 2.2em auto 1.1em;
+  padding: .3em 1.2em;
+  border: 0;
+  border-radius: 6px;
+  background: var(--md-accent);
+  box-shadow: 0 4px 0 rgb(229 85 127 / 25%);
+  color: #fff;
+  font-size: 1.2em;
+}
+[data-theme='wechat'] .markdown-body h3 { padding-left: .6em; border-left: 4px solid var(--md-accent); font-size: 1.1em; line-height: 1.3; }
+[data-theme='wechat'] .markdown-body h4 { color: var(--md-accent); }
+[data-theme='wechat'] .markdown-body strong { color: var(--md-accent); }
+[data-theme='wechat'] .markdown-body li::marker { color: var(--md-accent); }
+[data-theme='wechat'] .markdown-body blockquote {
+  position: relative;
+  padding: 1em 1.2em 1em 2.8em;
+  border: 0;
+  border-radius: 8px;
+}
+[data-theme='wechat'] .markdown-body blockquote p { margin: .3em 0; }
+[data-theme='wechat'] .markdown-body blockquote::before {
+  content: '“';
+  position: absolute;
+  top: -.05em;
+  left: .25em;
+  color: var(--md-accent);
+  font-family: Georgia, serif;
+  font-size: 3.2em;
+  opacity: .45;
+}
+[data-theme='wechat'] .markdown-body code { border-radius: 4px; padding: .1em .4em; }
+/* Mac 窗口：三个圆点 + 语言名 */
+[data-theme='wechat'] .markdown-body pre { position: relative; padding: 2.6em 1.2em 1.2em; border: 0; box-shadow: 0 6px 16px rgb(0 0 0 / 18%); }
+[data-theme='wechat'] .markdown-body pre::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f56;
+  box-shadow: 20px 0 #ffbd2e, 40px 0 #27c93f;
+}
+[data-theme='wechat'] .markdown-body pre[data-lang]::after { content: attr(data-lang); position: absolute; top: 9px; right: 16px; color: #7f848e; font-size: 12px; }
+[data-theme='wechat'] .markdown-body table { margin-left: auto; margin-right: auto; font-size: .92em; }
+[data-theme='wechat'] .markdown-body img { display: block; margin: 1em auto; border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / 12%); }
+[data-theme='wechat'] .markdown-body hr { height: 1px; background: linear-gradient(90deg, transparent, var(--md-hr), transparent); margin: 2em 0; }
+[data-theme='wechat'] .markdown-body .markdown-alert { border-left: 0; border-radius: 8px; }

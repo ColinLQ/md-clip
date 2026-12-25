@@ -1,0 +1,61 @@
+/* 文档：技术文档站风格。白底整页、二级标题上方分隔线、圆角代码块带语言标签、自定义提示块 */
+[data-theme='docs'] {
+  --pane-bg: #fff;
+  --md-width: 820px;
+  --md-pad: 48px 32px;
+  --md-frame: 0;
+  --md-fg: #3c3c43;
+  --md-muted: #67676c;
+  --md-heading: #1b1b1f;
+  --md-accent: #5468ff;
+  --md-link: #4552d6;
+  --md-border: #e2e2e3;
+  --md-hr: #e2e2e3;
+  --md-line: 1.75;
+  --md-pre-bg: #f6f6f7;
+  --md-pre-radius: 12px;
+  --md-code-bg: rgb(142 150 170 / 14%);
+  --md-code-fg: #4552d6;
+  --md-quote-fg: #67676c;
+  --md-quote-border: #e2e2e3;
+  --md-th-bg: #f6f6f7;
+  --md-row-alt: #fafafa;
+  --md-selection: rgb(84 104 255 / 18%);
+  --hl-keyword: #d73a49;
+  --hl-title: #6f42c1;
+  --hl-number: #005cc5;
+  --hl-string: #032f62;
+  --hl-builtin: #e36209;
+  --hl-comment: #6a737d;
+  --hl-tag: #22863a;
+}
+[data-theme='docs'] .markdown-body h1 { font-size: 2.1em; font-weight: 700; letter-spacing: -.02em; border: 0; padding: 0; margin-bottom: .8em; }
+[data-theme='docs'] .markdown-body h2 {
+  margin: 48px 0 16px;
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--md-border);
+  font-size: 1.5em;
+  letter-spacing: -.01em;
+}
+[data-theme='docs'] .markdown-body h3 { margin-top: 32px; font-size: 1.2em; }
+[data-theme='docs'] .markdown-body a { font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+[data-theme='docs'] .markdown-body code { border-radius: 4px; padding: .15em .4em; }
+[data-theme='docs'] .markdown-body pre { position: relative; padding: 20px 24px; }
+[data-theme='docs'] .markdown-body pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  color: #929295;
+  font-size: 12px;
+  font-weight: 500;
+}
+[data-theme='docs'] .markdown-body blockquote { border-left-width: 2px; padding: 0 0 0 16px; }
+[data-theme='docs'] .markdown-body .markdown-alert {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--alert) 10%, #fff);
+  padding: 16px 16px 8px;
+}
+[data-theme='docs'] .markdown-body .markdown-alert-title { font-size: .95em; }
