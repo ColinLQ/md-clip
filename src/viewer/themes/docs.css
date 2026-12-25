@@ -8,19 +8,19 @@
   --md-muted: #67676c;
   --md-heading: #1b1b1f;
   --md-accent: #5468ff;
-  --md-link: #4552d6;
+  --md-link: color-mix(in srgb, var(--md-accent) 82%, #000);
   --md-border: #e2e2e3;
   --md-hr: #e2e2e3;
   --md-line: 1.75;
   --md-pre-bg: #f6f6f7;
   --md-pre-radius: 12px;
   --md-code-bg: rgb(142 150 170 / 14%);
-  --md-code-fg: #4552d6;
+  --md-code-fg: color-mix(in srgb, var(--md-accent) 82%, #000);
   --md-quote-fg: #67676c;
   --md-quote-border: #e2e2e3;
   --md-th-bg: #f6f6f7;
   --md-row-alt: #fafafa;
-  --md-selection: rgb(84 104 255 / 18%);
+  --md-selection: color-mix(in srgb, var(--md-accent) 18%, transparent);
   --hl-keyword: #d73a49;
   --hl-title: #6f42c1;
   --hl-number: #005cc5;
@@ -39,6 +39,8 @@
   letter-spacing: -.01em;
 }
 [data-theme='docs'] .markdown-body h3 { margin-top: 32px; font-size: 1.2em; }
+[data-theme='docs'] .markdown-body :is(ul, ol) > li::marker { color: var(--md-accent); }
+[data-theme='docs'] .markdown-body h1::after { content: ''; display: block; width: 48px; height: 4px; margin-top: .35em; border-radius: 2px; background: var(--md-accent); }
 [data-theme='docs'] .markdown-body a { font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
 [data-theme='docs'] .markdown-body code { border-radius: 4px; padding: .15em .4em; }
 [data-theme='docs'] .markdown-body pre { position: relative; padding: 20px 24px; }

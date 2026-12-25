@@ -22,21 +22,20 @@
   --md-quote-border: #242424;
   --md-th-bg: transparent;
   --md-row-alt: transparent;
-  --md-selection: rgb(160 122 60 / 22%);
+  --md-selection: color-mix(in srgb, var(--md-accent) 22%, transparent);
   --hl-keyword: #a0522d;
   --hl-title: #5b4a8b;
   --hl-number: #2a6f97;
   --hl-string: #4f772d;
-  --hl-builtin: #a07a3c;
+  --hl-builtin: var(--md-accent);
   --hl-comment: #999;
   --hl-tag: #2a6f97;
 }
-[data-theme='magazine'] .markdown-body { counter-reset: chapter; }
 [data-theme='magazine'] .markdown-body h1 { font-size: 2.5em; line-height: 1.2; letter-spacing: -.02em; border: 0; padding: 0; margin-bottom: .4em; }
 [data-theme='magazine'] .markdown-body h1 + p { font-size: 1.2em; color: var(--md-muted); margin-bottom: 2em; }
-[data-theme='magazine'] .markdown-body h2 { counter-increment: chapter; border: 0; padding: 0; margin-top: 2.4em; font-size: 1.55em; letter-spacing: -.01em; }
+[data-theme='magazine'] .markdown-body h2 { border: 0; padding: 0; margin-top: 2.4em; font-size: 1.55em; letter-spacing: -.01em; }
 [data-theme='magazine'] .markdown-body h2::before {
-  content: counter(chapter, decimal-leading-zero);
+  content: attr(data-num-pad);
   display: block;
   margin-bottom: .1em;
   color: transparent;
@@ -48,7 +47,7 @@
 }
 [data-theme='magazine'] .markdown-body h3 { font-size: 1.2em; }
 [data-theme='magazine'] .markdown-body a { text-decoration: underline; text-underline-offset: 3px; }
-[data-theme='magazine'] .markdown-body blockquote { border-left-width: 3px; padding: .1em 0 .1em 1em; font-size: 1.25em; font-style: italic; }
+[data-theme='magazine'] .markdown-body blockquote { border-left-color: var(--md-accent); border-left-width: 3px; padding: .1em 0 .1em 1em; font-size: 1.25em; font-style: italic; }
 [data-theme='magazine'] .markdown-body code { border-radius: 3px; font-size: .82em; }
 [data-theme='magazine'] .markdown-body pre { font-size: 14px; }
 [data-theme='magazine'] .markdown-body table { font-family: var(--font-sans); font-size: .82em; }

@@ -58,17 +58,19 @@ export async function writeToHandle(handle: FileSystemFileHandle, content: Blob 
 
 /** 「另存为」：选择位置写入，返回新句柄；用户取消返回 null；不支持时降级为下载并返回 null */
 export async function saveAs(
-  content: Blob | string,
+  content: Blob | string | Promise<Blob>,
   suggestedName: string,
   types: MdFilePickerType[] = MD_TYPES,
 ): Promise<FileSystemFileHandle | null> {
   if (!('showSaveFilePicker' in window)) {
-    download(content, suggestedName)
+    download(await content, suggestedName)
     return null
   }
+  // 内容可以是尚未生成完的 Promise：先弹保存框（需在用户点击后立即调用），再等内容写入
+  if (content instanceof Promise) content.catch(() => undefined) // 用户取消时不报未处理的拒绝
   try {
     const handle = await window.showSaveFilePicker({ suggestedName, types })
-    await writeToHandle(handle, content)
+    await writeToHandle(handle, await content)
     return handle
   } catch (err) {
     if (isAbort(err)) return null
