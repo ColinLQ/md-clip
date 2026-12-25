@@ -1,5 +1,6 @@
 import { defineManifest } from '@crxjs/vite-plugin'
 import pkg from './package.json' with { type: 'json' }
+import { LOCAL_MD_MATCHES } from './src/shared/messages.ts'
 
 export default defineManifest({
   manifest_version: 3,
@@ -28,7 +29,7 @@ export default defineManifest({
   host_permissions: ['file:///*'],
   content_scripts: [
     {
-      matches: ['file:///*.md', 'file:///*.MD', 'file:///*.markdown', 'file:///*.mdown', 'file:///*.mkd'],
+      matches: LOCAL_MD_MATCHES,
       js: ['src/local-md/index.ts'],
       run_at: 'document_idle',
     },

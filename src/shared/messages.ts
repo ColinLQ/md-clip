@@ -19,6 +19,22 @@ export type CopyResult = MessageResponse<{ chars: number; markdown?: string } | 
 /** 编辑器页面在扩展包内的路径（CRXJS 保持源码路径） */
 export const VIEWER_PATH = 'src/viewer/index.html'
 
+/** 本地 Markdown 文件的匹配规则（与 manifest content_scripts.matches 保持一致） */
+export const LOCAL_MD_MATCHES = ['file:///*.md', 'file:///*.MD', 'file:///*.markdown', 'file:///*.mdown', 'file:///*.mkd']
+
+/** 是否为 file:// 打开的 Markdown 文件 */
+export const isLocalMarkdownUrl = (url?: string): boolean =>
+  !!url && /^file:\/\/\/.+\.(md|markdown|mdown|mkd)$/i.test(url.split(/[?#]/)[0])
+
+/** 编辑器页面地址：src 为本地文件地址（由编辑器自行读取），doc 为暂存原文的 id（读取失败时兜底） */
+export function viewerUrl(src?: string, doc?: string): string {
+  const query = new URLSearchParams()
+  if (doc) query.set('doc', doc)
+  if (src) query.set('src', src)
+  const qs = query.toString()
+  return chrome.runtime.getURL(qs ? `${VIEWER_PATH}?${qs}` : VIEWER_PATH)
+}
+
 /** 把 file:// 页面读到的原文暂存到 chrome.storage.session 的键 */
 export const localDocKey = (id: string): string => `local-doc:${id}`
 

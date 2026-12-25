@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { VIEWER_PATH, sendMessage } from '../shared/messages'
+import { onMounted, ref } from 'vue'
+import { isLocalMarkdownUrl, sendMessage, viewerUrl } from '../shared/messages'
 import type { CopyResult } from '../shared/messages'
 
 const status = ref('')
@@ -23,8 +23,28 @@ async function copyArticle(): Promise<void> {
   busy.value = false
 }
 
+// 本地 Markdown：是否已开启「允许访问文件网址」、当前标签页是否是本地 .md 文件
+const fileAccess = ref(true)
+const currentMdTab = ref<{ id: number; url: string } | null>(null)
+
+onMounted(async () => {
+  fileAccess.value = await chrome.extension.isAllowedFileSchemeAccess()
+  // 点击工具栏图标打开 popup 时 activeTab 授权当前标签页，可读取其地址
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  if (tab?.id != null && isLocalMarkdownUrl(tab.url)) currentMdTab.value = { id: tab.id, url: tab.url! }
+})
+
+/** 当前是本地 .md 页面则在原标签页渲染它，否则新开空白编辑器 */
 async function openEditor(): Promise<void> {
-  await chrome.tabs.create({ url: chrome.runtime.getURL(VIEWER_PATH) })
+  const md = currentMdTab.value
+  if (md && fileAccess.value) await chrome.tabs.update(md.id, { url: viewerUrl(md.url) })
+  else await chrome.tabs.create({ url: viewerUrl() })
+  window.close()
+}
+
+/** 打开本扩展的详情页，让用户开启「允许访问文件网址」 */
+async function openExtensionSettings(): Promise<void> {
+  await chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` })
   window.close()
 }
 
@@ -46,7 +66,16 @@ async function togglePicker(): Promise<void> {
     <h1>md-clip</h1>
     <button :disabled="busy" @click="copyArticle">复制正文</button>
     <button :disabled="busy" @click="togglePicker">选择节点复制</button>
-    <button @click="openEditor">打开 Markdown 编辑器</button>
+    <button @click="openEditor">
+      {{ currentMdTab && fileAccess ? '渲染当前 Markdown 文件' : '打开 Markdown 编辑器' }}
+    </button>
+    <div v-if="!fileAccess" class="warn">
+      <p>
+        未开启「允许访问文件网址」，本地 .md 文件无法自动渲染{{ currentMdTab ? '（包括当前页面）' : '' }}。
+      </p>
+      <button class="warn-btn" @click="openExtensionSettings">去开启</button>
+      <p class="warn-hint">在打开的页面中打开「允许访问文件网址」开关，然后刷新 .md 页面</p>
+    </div>
     <p class="status">{{ status }}</p>
     <p class="hint">快捷键 Cmd/Ctrl+Shift+M：复制正文</p>
     <p class="hint">在浏览器打开本地 .md 文件会自动渲染</p>
@@ -60,4 +89,8 @@ button { display: block; width: 100%; margin-bottom: 8px; padding: 8px 0; border
 button:hover:not(:disabled) { background: #e9ebee; }
 .status { min-height: 18px; margin: 6px 0 4px; color: #555; }
 .hint { margin: 0; font-size: 11px; color: #999; }
+.warn { margin: 4px 0 10px; padding: 8px 10px; border: 1px solid #f0c36d; border-radius: 6px; background: #fff8e6; color: #7a5200; }
+.warn p { margin: 0 0 6px; }
+.warn .warn-hint { margin: 6px 0 0; font-size: 11px; color: #8a6d3b; }
+.warn-btn { margin: 0; background: #fff; border-color: #f0c36d; }
 </style>

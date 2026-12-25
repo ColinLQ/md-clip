@@ -9,6 +9,7 @@
 }
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
+.app { height: 100%; background: var(--bg); color: var(--text); }
 body {
   background: var(--bg);
   color: var(--text);
@@ -34,15 +35,38 @@ body {
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f6f8fa;
+  background: var(--btn-bg, #f6f8fa);
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
-.toolbar button:hover:not(:disabled) { background: #eceff3; }
+.toolbar button:hover:not(:disabled) { background: var(--btn-hover, #eceff3); }
 .toolbar button:disabled { opacity: .6; cursor: progress; }
 .toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.modes { padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: #f6f8fa; }
+.modes { padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn-bg, #f6f8fa); }
+
+/* 主题选择 */
+.theme-picker { position: relative; display: flex; align-items: center; }
+.theme-picker .swatch {
+  position: absolute;
+  left: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 55%);
+  pointer-events: none;
+}
+.theme-picker select {
+  height: 30px;
+  padding: 0 10px 0 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--btn-bg, #f6f8fa);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.theme-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .toolbar .modes button { height: 26px; border-color: transparent; background: transparent; }
 .toolbar .modes button[aria-checked='true'] { background: var(--panel); border-color: var(--border); font-weight: 600; }
 
