@@ -1,0 +1,85 @@
+/* 手账：横线信纸 + 红色页边线、楷体、荧光笔标题、便利贴引用 */
+[data-theme='notebook'] {
+  --pane-bg: #e7e1d3;
+  --md-width: 820px;
+  --md-pad: 60px 56px 60px 96px;
+  --md-frame: 0;
+  --md-radius: 4px;
+  --md-shadow: 0 2px 10px rgb(80 60 20 / 18%);
+  --md-fg: #2f3a4a;
+  --md-muted: #6b7280;
+  --md-heading: #1f2937;
+  --md-accent: #e58ba1;
+  --md-link: #2563eb;
+  --md-border: #b9b1a0;
+  --md-hr: #c9bfa8;
+  --md-font-body: var(--font-kai);
+  --md-size: 17px;
+  --md-line: 30px;
+  --md-pre-bg: #fff;
+  --md-pre-border: #e5dccb;
+  --md-pre-radius: 4px;
+  --md-code-bg: rgb(255 224 102 / 55%);
+  --md-quote-bg: #fff6b3;
+  --md-quote-fg: #4b4b3a;
+  --md-th-bg: #fdf0c4;
+  --md-row-alt: rgb(255 255 255 / 60%);
+  --md-selection: rgb(255 224 102 / 60%);
+}
+[data-theme='notebook'] .markdown-body {
+  background:
+    linear-gradient(90deg, transparent 70px, #f2a1a1 70px 72px, transparent 72px),
+    repeating-linear-gradient(#fffef9 0 29px, #d6e2ef 29px 30px);
+  background-attachment: local;
+}
+[data-theme='notebook'] .markdown-body :is(p, ul, ol, blockquote, table, pre, .markdown-alert) { margin: 0 0 30px; }
+[data-theme='notebook'] .markdown-body :is(blockquote, .markdown-alert, li) > :last-child { margin-bottom: 0; }
+[data-theme='notebook'] .markdown-body h1 {
+  display: table;
+  margin: 0 0 30px;
+  padding: 0 .2em;
+  border: 0;
+  background: linear-gradient(transparent 55%, #ffe066 55% 92%, transparent 92%);
+  font-size: 2em;
+  line-height: 60px;
+}
+[data-theme='notebook'] .markdown-body h2 {
+  display: table;
+  margin: 30px 0 0;
+  padding: 0 .2em;
+  border: 0;
+  background: linear-gradient(transparent 58%, rgb(255 170 190 / 60%) 58% 92%, transparent 92%);
+  font-size: 1.5em;
+  line-height: 60px;
+}
+[data-theme='notebook'] .markdown-body h3 { margin: 0; font-size: 1.2em; line-height: 60px; }
+[data-theme='notebook'] .markdown-body h3::before { content: '✎ '; color: var(--md-accent); }
+[data-theme='notebook'] .markdown-body ul > li::marker { content: '✿ '; color: var(--md-accent); }
+[data-theme='notebook'] .markdown-body blockquote {
+  position: relative;
+  padding: 18px 22px;
+  border: 0;
+  box-shadow: 2px 4px 8px rgb(0 0 0 / 15%);
+  transform: rotate(-.6deg);
+  line-height: 1.8;
+}
+/* 胶带 */
+[data-theme='notebook'] .markdown-body blockquote::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  background: rgb(255 255 255 / 65%);
+  border: 1px solid rgb(0 0 0 / 6%);
+  transform: translateX(-50%) rotate(-3deg);
+}
+[data-theme='notebook'] .markdown-body code { border-radius: 3px; }
+[data-theme='notebook'] .markdown-body pre { box-shadow: 0 1px 4px rgb(0 0 0 / 10%); line-height: 1.6; }
+[data-theme='notebook'] .markdown-body table { background: #fff; line-height: 1.6; }
+[data-theme='notebook'] .markdown-body table th,
+[data-theme='notebook'] .markdown-body table td { border-style: dashed; }
+[data-theme='notebook'] .markdown-body hr { height: 0; background: none; border-top: 2px dashed var(--md-hr); }
+[data-theme='notebook'] .markdown-body .markdown-alert { border: 0; border-radius: 2px; box-shadow: 2px 4px 8px rgb(0 0 0 / 12%); transform: rotate(.4deg); line-height: 1.8; }
+[data-theme='notebook'] .markdown-body .markdown-alert .markdown-alert-title { margin-bottom: .2em; }

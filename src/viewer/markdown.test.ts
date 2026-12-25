@@ -36,6 +36,32 @@ describe('renderMarkdown', () => {
   })
 })
 
+describe('主题所需结构', () => {
+  it('GitHub 提示块转换为 markdown-alert', () => {
+    const html = renderMarkdown('> [!WARNING]\n> 价格可遮盖')
+    expect(html).toContain('class="markdown-alert markdown-alert-warning"')
+    expect(html).toContain('<p class="markdown-alert-title">警告</p>')
+    expect(html).toContain('价格可遮盖')
+    expect(html).not.toContain('[!WARNING]')
+  })
+
+  it('自带编号的标题加 numbered 标记', () => {
+    const html = renderMarkdown('## 一、资料\n\n### 1.1 交付\n\n## 第二章 计划\n\n### （三）说明\n\n## 背景')
+    expect(html.match(/class="numbered"/g)).toHaveLength(4)
+    expect(html).toContain('<h2>背景</h2>')
+  })
+
+  it('普通引用不受影响', () => {
+    expect(renderMarkdown('> 普通引用')).toContain('<blockquote>')
+  })
+
+  it('按二级标题分节，导语留在节外', () => {
+    const html = renderMarkdown('# 标题\n\n导语\n\n## 一\n\n甲\n\n## 二\n\n乙')
+    expect(html.match(/<section class="md-section">/g)).toHaveLength(2)
+    expect(html).toMatch(/<p>导语<\/p>\s*<section class="md-section"><h2>一<\/h2>/)
+  })
+})
+
 describe('工具函数', () => {
   it('resolveUrl 不改动绝对地址', () => {
     expect(resolveUrl('https://x.com/a.png', BASE)).toBe('https://x.com/a.png')

@@ -1,0 +1,79 @@
+/* 卡片：渐变背景上的毛玻璃卡片，每个二级标题一张卡片，带序号徽章 */
+[data-theme='cards'] {
+  --pane-bg: linear-gradient(135deg, #e0e7ff 0%, #fae8ff 50%, #fef3c7 100%);
+  --md-width: 900px;
+  --md-pad: 36px 24px;
+  --md-bg: transparent;
+  --md-frame: 0;
+  --md-fg: #334155;
+  --md-muted: #64748b;
+  --md-heading: #0f172a;
+  --md-accent: #6366f1;
+  --md-link: #4f46e5;
+  --md-border: #e0e7ff;
+  --md-hr: #c7d2fe;
+  --md-pre-bg: #0f172a;
+  --md-pre-fg: #e2e8f0;
+  --md-pre-radius: 12px;
+  --md-code-bg: #eef2ff;
+  --md-code-fg: #4f46e5;
+  --md-quote-bg: linear-gradient(90deg, #eef2ff, #fdf2f8);
+  --md-quote-fg: #475569;
+  --md-quote-border: transparent;
+  --md-th-bg: #eef2ff;
+  --md-th-fg: #3730a3;
+  --md-row-alt: #f8faff;
+  --md-selection: rgb(99 102 241 / 20%);
+  --hl-keyword: #f472b6;
+  --hl-title: #818cf8;
+  --hl-number: #fbbf24;
+  --hl-string: #34d399;
+  --hl-builtin: #38bdf8;
+  --hl-comment: #64748b;
+  --hl-tag: #f87171;
+}
+[data-theme='cards'] .markdown-body { counter-reset: card; }
+[data-theme='cards'] .markdown-body h1 {
+  margin: .2em 0 .5em;
+  border: 0;
+  background: linear-gradient(90deg, #6366f1, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: center;
+  font-size: 2.4em;
+  font-weight: 800;
+}
+[data-theme='cards'] .markdown-body > p { max-width: 680px; margin-left: auto; margin-right: auto; text-align: center; color: var(--md-muted); }
+[data-theme='cards'] .markdown-body .md-section {
+  counter-increment: card;
+  margin: 24px 0;
+  padding: 28px 32px 12px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 10px 30px rgb(99 102 241 / 12%);
+  backdrop-filter: blur(8px);
+  transition: transform .2s, box-shadow .2s;
+}
+[data-theme='cards'] .markdown-body .md-section:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgb(99 102 241 / 18%); }
+[data-theme='cards'] .markdown-body h2 { display: flex; align-items: center; gap: .6em; margin-top: 0; border: 0; padding: 0; font-size: 1.4em; }
+[data-theme='cards'] .markdown-body h2::before {
+  content: counter(card);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  color: #fff;
+  font-size: .75em;
+}
+[data-theme='cards'] .markdown-body blockquote { border: 0; border-radius: 12px; padding: .9em 1.2em; }
+[data-theme='cards'] .markdown-body code { border-radius: 6px; padding: .15em .45em; }
+[data-theme='cards'] .markdown-body pre { border: 0; }
+[data-theme='cards'] .markdown-body .markdown-alert { border-left: 0; border-radius: 12px; }
+@media print {
+  [data-theme='cards'] .markdown-body .md-section { box-shadow: none; border-color: #e0e7ff; backdrop-filter: none; }
+}

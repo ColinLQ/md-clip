@@ -1,0 +1,14 @@
+/* 先引基础骨架，再引各主题（同优先级下后者覆盖前者） */
+@import './base.css';
+@import './minimal.css';
+@import './docs.css';
+@import './academic.css';
+@import './newsprint.css';
+@import './magazine.css';
+@import './wechat.css';
+@import './elegant.css';
+@import './notebook.css';
+@import './cards.css';
+@import './terminal.css';
+@import './night.css';
+@import './neon.css';

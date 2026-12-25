@@ -10,6 +10,16 @@
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
 .app { height: 100%; background: var(--bg); color: var(--text); }
+/* 深色主题：编辑区与工具栏一起变暗 */
+.app[data-dark] {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --btn-bg: #21262d;
+  --btn-hover: #30363d;
+  color-scheme: dark;
+}
 body {
   background: var(--bg);
   color: var(--text);
@@ -45,30 +55,65 @@ body {
 .toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .modes { padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn-bg, #f6f8fa); }
 
-/* 主题选择 */
-.theme-picker { position: relative; display: flex; align-items: center; }
-.theme-picker .swatch {
-  position: absolute;
-  left: 10px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(128 128 128 / 55%);
-  pointer-events: none;
-}
-.theme-picker select {
-  height: 30px;
-  padding: 0 10px 0 28px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--btn-bg, #f6f8fa);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-.theme-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .toolbar .modes button { height: 26px; border-color: transparent; background: transparent; }
 .toolbar .modes button[aria-checked='true'] { background: var(--panel); border-color: var(--border); font-weight: 600; }
+
+/* 主题画廊 */
+.toolbar .theme-btn { display: flex; align-items: center; gap: 6px; anchor-name: --theme-btn; }
+.theme-btn .chev { font-size: 10px; opacity: .6; }
+.theme-menu {
+  position-anchor: --theme-btn;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  margin: 6px 0 0;
+  padding: 14px 16px 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 22%);
+}
+.theme-menu h3 { margin: 10px 0 8px; font-size: 12px; font-weight: 600; opacity: .65; }
+.theme-menu h3:first-child { margin-top: 0; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.toolbar .theme-card {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.toolbar .theme-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.toolbar .theme-card[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.theme-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-card .meta { display: block; padding: 6px 8px 8px; }
+.theme-card .name { display: block; font-weight: 600; font-size: 13px; }
+.theme-card .desc { display: block; font-size: 11px; opacity: .65; line-height: 1.35; }
+/* 缩略图：用真实主题样式渲染一小段示例，再整体缩小 */
+.theme-thumb { position: relative; display: block; height: 104px; overflow: hidden; pointer-events: none; }
+.theme-thumb .markdown-body {
+  display: block;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 560px;
+  max-width: none;
+  margin: 0;
+  transform: translateX(-50%) scale(.3);
+  transform-origin: top center;
+}
+.theme-thumb .markdown-body h1::after { animation: none !important; }
 
 /* 工作区：三种视图 */
 .workspace { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - var(--toolbar-h)); }
@@ -94,19 +139,10 @@ body {
 }
 .app[data-mode='edit'] .editor-pane textarea { max-width: 960px; margin: 0 auto; }
 
-.markdown-body {
-  max-width: 900px;
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 40px 48px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-}
-.app[data-mode='preview'] .markdown-body {
-  min-height: auto;
-  margin: 24px auto;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
+/* 预览纸张的外观由主题决定（themes/），这里只管位置 */
+.preview-pane { container-type: inline-size; }
+.markdown-body { margin: 28px auto; }
+.app[data-mode='split'] .markdown-body { margin: 16px auto; }
 
 /* 拖放与提示 */
 .drop-hint {

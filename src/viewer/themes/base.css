@@ -1,0 +1,182 @@
+/*
+ * 主题基础：变量默认值（= 经典主题）+ 把变量套到 github-markdown-css 各元素的骨架。
+ * 主题作用在带 data-theme 的容器上（预览区、主题选择器里的缩略图；容器加 .theme-surface 时铺主题背景），
+ * 选择器统一写成 [data-theme] .markdown-body …，优先级高于 github-markdown-css。
+ * 各主题文件在本文件之后引入，同优先级下后写的覆盖骨架。
+ */
+[data-theme] {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', Georgia, 'Times New Roman', serif;
+  --font-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'PingFang SC', monospace;
+
+  /* 版面 */
+  --pane-bg: #f6f7f9;
+  --md-width: 880px;
+  --md-pad: 44px 52px;
+  --md-bg: #ffffff;
+  --md-frame: 1px solid #d1d9e0;
+  --md-radius: 8px;
+  --md-shadow: none;
+  /* 文字 */
+  --md-fg: #1f2328;
+  --md-muted: #59636e;
+  --md-heading: #1f2328;
+  --md-accent: #0969da;
+  --md-link: #0969da;
+  --md-font-body: var(--font-sans);
+  --md-font-heading: var(--md-font-body);
+  --md-font-mono: var(--font-mono);
+  --md-size: 16px;
+  --md-line: 1.7;
+  /* 元素 */
+  --md-border: #d1d9e0;
+  --md-hr: #d1d9e0;
+  --md-pre-bg: #f6f8fa;
+  --md-pre-fg: #1f2328;
+  --md-pre-border: transparent;
+  --md-pre-radius: 8px;
+  --md-code-bg: rgb(129 139 152 / 15%);
+  --md-code-fg: inherit;
+  --md-quote-bg: transparent;
+  --md-quote-fg: #59636e;
+  --md-quote-border: #d1d9e0;
+  --md-th-bg: #f6f8fa;
+  --md-th-fg: inherit;
+  --md-row-alt: #f6f8fa;
+  --md-mark-bg: #fff8c5;
+  --md-selection: rgb(9 105 218 / 20%);
+  /* 代码高亮 */
+  --hl-keyword: #cf222e;
+  --hl-title: #8250df;
+  --hl-number: #0550ae;
+  --hl-string: #0a3069;
+  --hl-builtin: #953800;
+  --hl-comment: #6e7781;
+  --hl-tag: #116329;
+}
+
+/* ---------- 骨架 ---------- */
+[data-theme].theme-surface { background: var(--pane-bg); }
+[data-theme] .markdown-body {
+  max-width: var(--md-width);
+  padding: var(--md-pad);
+  background: var(--md-bg);
+  border: var(--md-frame);
+  border-radius: var(--md-radius);
+  box-shadow: var(--md-shadow);
+  color: var(--md-fg);
+  font-family: var(--md-font-body);
+  font-size: var(--md-size);
+  line-height: var(--md-line);
+}
+[data-theme] .markdown-body ::selection { background: var(--md-selection); }
+[data-theme] .markdown-body h1,
+[data-theme] .markdown-body h2,
+[data-theme] .markdown-body h3,
+[data-theme] .markdown-body h4,
+[data-theme] .markdown-body h5,
+[data-theme] .markdown-body h6 { color: var(--md-heading); font-family: var(--md-font-heading); }
+[data-theme] .markdown-body h1,
+[data-theme] .markdown-body h2 { border-bottom-color: var(--md-border); }
+[data-theme] .markdown-body h6 { color: var(--md-muted); }
+[data-theme] .markdown-body a { color: var(--md-link); }
+[data-theme] .markdown-body strong { color: var(--md-heading); }
+[data-theme] .markdown-body hr { background-color: var(--md-hr); height: 2px; }
+[data-theme] .markdown-body mark { background: var(--md-mark-bg); color: inherit; }
+[data-theme] .markdown-body code,
+[data-theme] .markdown-body tt { background: var(--md-code-bg); color: var(--md-code-fg); font-family: var(--md-font-mono); }
+[data-theme] .markdown-body pre {
+  background: var(--md-pre-bg);
+  color: var(--md-pre-fg);
+  border: 1px solid var(--md-pre-border);
+  border-radius: var(--md-pre-radius);
+  font-family: var(--md-font-mono);
+}
+[data-theme] .markdown-body pre code,
+[data-theme] .markdown-body pre code.hljs { background: transparent; color: inherit; padding: 0; }
+[data-theme] .markdown-body blockquote {
+  background: var(--md-quote-bg);
+  color: var(--md-quote-fg);
+  border-left: .25em solid var(--md-quote-border);
+  padding: .6em 1em;
+}
+[data-theme] .markdown-body table { display: table; width: max-content; max-width: 100%; border-collapse: collapse; }
+[data-theme] .markdown-body table th,
+[data-theme] .markdown-body table td { border-color: var(--md-border); }
+[data-theme] .markdown-body table th { background: var(--md-th-bg); color: var(--md-th-fg); }
+[data-theme] .markdown-body table tr { background: transparent; border-top-color: var(--md-border); }
+[data-theme] .markdown-body table tr:nth-child(2n) { background: var(--md-row-alt); }
+[data-theme] .markdown-body img { background: transparent; border-radius: 6px; }
+
+/* GitHub 提示块：五种语义色在各主题中保持一致 */
+[data-theme] .markdown-body .markdown-alert {
+  --alert: #0969da;
+  margin-bottom: 16px;
+  padding: .6em 1em;
+  border-left: .25em solid var(--alert);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--alert) 7%, transparent);
+  color: inherit;
+}
+[data-theme] .markdown-body .markdown-alert > :last-child { margin-bottom: 0; }
+[data-theme] .markdown-body .markdown-alert-title { margin-bottom: .3em; color: var(--alert); font-weight: 600; }
+[data-theme] .markdown-body .markdown-alert-title::before { margin-right: .4em; }
+[data-theme] .markdown-body .markdown-alert-note { --alert: #0969da; }
+[data-theme] .markdown-body .markdown-alert-note .markdown-alert-title::before { content: 'ℹ︎'; }
+[data-theme] .markdown-body .markdown-alert-tip { --alert: #1a7f37; }
+[data-theme] .markdown-body .markdown-alert-tip .markdown-alert-title::before { content: '✦'; }
+[data-theme] .markdown-body .markdown-alert-important { --alert: #8250df; }
+[data-theme] .markdown-body .markdown-alert-important .markdown-alert-title::before { content: '❖'; }
+[data-theme] .markdown-body .markdown-alert-warning { --alert: #bf8700; }
+[data-theme] .markdown-body .markdown-alert-warning .markdown-alert-title::before { content: '⚠︎'; }
+[data-theme] .markdown-body .markdown-alert-caution { --alert: #cf222e; }
+[data-theme] .markdown-body .markdown-alert-caution .markdown-alert-title::before { content: '⛔︎'; }
+
+/* 代码高亮配色 */
+[data-theme] .markdown-body .hljs-keyword,
+[data-theme] .markdown-body .hljs-doctag,
+[data-theme] .markdown-body .hljs-template-tag,
+[data-theme] .markdown-body .hljs-template-variable,
+[data-theme] .markdown-body .hljs-type,
+[data-theme] .markdown-body .hljs-meta .hljs-keyword,
+[data-theme] .markdown-body .hljs-variable.language_ { color: var(--hl-keyword); }
+[data-theme] .markdown-body .hljs-title,
+[data-theme] .markdown-body .hljs-title.class_,
+[data-theme] .markdown-body .hljs-title.function_ { color: var(--hl-title); }
+[data-theme] .markdown-body .hljs-attr,
+[data-theme] .markdown-body .hljs-attribute,
+[data-theme] .markdown-body .hljs-literal,
+[data-theme] .markdown-body .hljs-meta,
+[data-theme] .markdown-body .hljs-number,
+[data-theme] .markdown-body .hljs-operator,
+[data-theme] .markdown-body .hljs-variable,
+[data-theme] .markdown-body .hljs-selector-attr,
+[data-theme] .markdown-body .hljs-selector-class,
+[data-theme] .markdown-body .hljs-selector-id { color: var(--hl-number); }
+[data-theme] .markdown-body .hljs-regexp,
+[data-theme] .markdown-body .hljs-string,
+[data-theme] .markdown-body .hljs-meta .hljs-string { color: var(--hl-string); }
+[data-theme] .markdown-body .hljs-built_in,
+[data-theme] .markdown-body .hljs-symbol { color: var(--hl-builtin); }
+[data-theme] .markdown-body .hljs-comment,
+[data-theme] .markdown-body .hljs-code,
+[data-theme] .markdown-body .hljs-formula { color: var(--hl-comment); }
+[data-theme] .markdown-body .hljs-name,
+[data-theme] .markdown-body .hljs-quote,
+[data-theme] .markdown-body .hljs-selector-tag,
+[data-theme] .markdown-body .hljs-selector-pseudo { color: var(--hl-tag); }
+
+/* 打印 / 导出 PDF：Chrome 不给页边距上色，所以版面底色一律为白；保留色块（代码、表头、引用） */
+@media print {
+  :root [data-theme] { --pane-bg: #fff; --md-bg: #fff; } /* :root 前缀提高优先级，压过各主题的屏幕底色 */
+  [data-theme] .markdown-body {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

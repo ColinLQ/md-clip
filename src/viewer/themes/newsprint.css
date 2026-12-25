@@ -1,0 +1,95 @@
+/* 报刊：旧报纸版式。双线报头、首字下沉、正文分两栏、引用做成大号摘句 */
+[data-theme='newsprint'] {
+  --pane-bg: #d8d2c4;
+  --md-width: 1040px;
+  --md-pad: 44px 56px;
+  --md-bg: #f4f0e6;
+  --md-frame: 0;
+  --md-radius: 2px;
+  --md-shadow: 0 1px 3px rgb(0 0 0 / 20%), 0 12px 32px rgb(60 50 30 / 15%);
+  --md-fg: #1c1a17;
+  --md-muted: #5c564b;
+  --md-heading: #111;
+  --md-link: #111;
+  --md-border: #1c1a17;
+  --md-hr: #1c1a17;
+  --md-font-body: Georgia, 'Songti SC', 'Noto Serif SC', 'STSong', serif;
+  --md-font-heading: 'Playfair Display', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --md-line: 1.65;
+  --md-pre-bg: transparent;
+  --md-pre-border: #8a8170;
+  --md-pre-radius: 0;
+  --md-code-bg: rgb(0 0 0 / 7%);
+  --md-quote-fg: #1c1a17;
+  --md-th-bg: transparent;
+  --md-row-alt: transparent;
+  --md-selection: rgb(0 0 0 / 12%);
+  --hl-keyword: #7a1e12;
+  --hl-title: #1c1a17;
+  --hl-number: #5c3d0e;
+  --hl-string: #2f4d2a;
+  --hl-builtin: #5c3d0e;
+  --hl-comment: #8a8170;
+  --hl-tag: #2c4a5a;
+}
+[data-theme='newsprint'] .markdown-body h1 {
+  margin: 0 0 1em;
+  padding: .3em 0 .2em;
+  border-top: 6px double var(--md-border);
+  border-bottom: 2px solid var(--md-border);
+  text-align: center;
+  font-size: 3em;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+/* 导语：首字下沉 */
+[data-theme='newsprint'] .markdown-body > p:first-of-type { font-size: 1.12em; }
+[data-theme='newsprint'] .markdown-body > p:first-of-type::first-letter {
+  float: left;
+  margin: .08em .12em 0 0;
+  font-family: var(--md-font-heading);
+  font-size: 3.4em;
+  font-weight: 700;
+  line-height: .9;
+}
+/* 每一节分两栏，标题、表格、代码块、摘句横跨两栏 */
+[data-theme='newsprint'] .markdown-body .md-section {
+  column-count: 2;
+  column-gap: 2.4em;
+  column-rule: 1px solid #c4bba6;
+  text-align: justify;
+}
+[data-theme='newsprint'] .markdown-body .md-section > :is(h2, h3, table, pre, blockquote, .markdown-alert, hr) { column-span: all; }
+[data-theme='newsprint'] .markdown-body h2 {
+  margin: 1.6em 0 .8em;
+  padding: .35em 0 0;
+  border: 0;
+  border-top: 1px solid var(--md-border);
+  font-size: 1.55em;
+  font-weight: 800;
+}
+[data-theme='newsprint'] .markdown-body h3 { font-style: italic; font-weight: 700; break-after: avoid; }
+[data-theme='newsprint'] .markdown-body p { margin-bottom: .8em; }
+[data-theme='newsprint'] .markdown-body a { text-decoration: underline; }
+[data-theme='newsprint'] .markdown-body blockquote {
+  margin: 1.2em 3em;
+  padding: .8em 1em;
+  border: 0;
+  border-top: 2px solid var(--md-border);
+  border-bottom: 2px solid var(--md-border);
+  text-align: center;
+  font-family: var(--md-font-heading);
+  font-size: 1.3em;
+  font-style: italic;
+}
+[data-theme='newsprint'] .markdown-body pre { border-style: dashed; }
+[data-theme='newsprint'] .markdown-body table th { border: 0; border-bottom: 2px solid var(--md-border); text-transform: uppercase; letter-spacing: .05em; }
+[data-theme='newsprint'] .markdown-body table td { border: 0; border-bottom: 1px dotted #8a8170; }
+[data-theme='newsprint'] .markdown-body table tr { border: 0; }
+[data-theme='newsprint'] .markdown-body hr { height: auto; background: none; border: 0; text-align: center; overflow: visible; }
+[data-theme='newsprint'] .markdown-body hr::after { content: '◆\2003◆\2003◆'; font-size: .8em; }
+[data-theme='newsprint'] .markdown-body .markdown-alert { border-radius: 0; background: rgb(0 0 0 / 4%); }
+/* 预览区较窄（如分栏模式）时改回单栏 */
+@container (max-width: 760px) {
+  [data-theme='newsprint'] .markdown-body .md-section { column-count: 1; }
+}
