@@ -48,13 +48,24 @@ async function openExtensionSettings(): Promise<void> {
   window.close()
 }
 
+/** 提取正文（带标题、来源等前置信息）在编辑器新标签页打开，可继续编辑、导出 */
+async function clipToEditor(): Promise<void> {
+  busy.value = true
+  const res = await sendMessage('CLIP_TO_EDITOR')
+  if (res.ok) window.close()
+  else {
+    status.value = `✗ ${res.error}`
+    busy.value = false
+  }
+}
+
 async function togglePicker(): Promise<void> {
   busy.value = true
   const res = (await sendMessage('TOGGLE_PICKER')) as CopyResult
   status.value =
     res.ok && 'active' in res.data
       ? res.data.active
-        ? '✓ 选取模式已开启：点击节点复制，Esc 退出'
+        ? '✓ 选取模式已开启：点击节点复制，↑ 扩大选区，Esc 退出'
         : '✓ 已退出选取模式'
       : `✗ ${res.ok ? '未知响应' : res.error}`
   busy.value = false
@@ -66,6 +77,7 @@ async function togglePicker(): Promise<void> {
     <h1>md-clip</h1>
     <button :disabled="busy" @click="copyArticle">复制正文</button>
     <button :disabled="busy" @click="togglePicker">选择节点复制</button>
+    <button :disabled="busy" @click="clipToEditor">剪藏到编辑器</button>
     <button @click="openEditor">
       {{ currentMdTab && fileAccess ? '渲染当前 Markdown 文件' : '打开 Markdown 编辑器' }}
     </button>

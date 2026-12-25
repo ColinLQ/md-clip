@@ -167,6 +167,29 @@
 [data-theme] .markdown-body .hljs-selector-tag,
 [data-theme] .markdown-body .hljs-selector-pseudo { color: var(--hl-tag); }
 
+/* 前置元数据：小号、浅色，像文章信息栏 */
+[data-theme] .markdown-body table.md-frontmatter { display: table; width: auto; margin: 0 0 1.5em; border: 0; font-size: .82em; color: var(--md-muted); }
+[data-theme] .markdown-body table.md-frontmatter tr { background: none; border: 0; }
+[data-theme] .markdown-body table.md-frontmatter th,
+[data-theme] .markdown-body table.md-frontmatter td { padding: .1em 1em .1em 0; border: 0; background: none; color: inherit; font-weight: normal; text-align: left; vertical-align: top; word-break: break-all; }
+[data-theme] .markdown-body table.md-frontmatter th { font-weight: 600; white-space: nowrap; }
+
+/* 脚注 */
+[data-theme] .markdown-body .footnotes { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--md-border); font-size: .88em; color: var(--md-muted); }
+[data-theme] .markdown-body .footnotes ol { padding-left: 1.5em; }
+[data-theme] .markdown-body .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-theme] .markdown-body sup a[data-footnote-ref] { text-decoration: none; }
+
+/* 公式与 Mermaid 图表 */
+[data-theme] .markdown-body .math-block { margin: 1em 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+[data-theme] .markdown-body .math-loading,
+[data-theme] .markdown-body .mermaid-loading { color: var(--md-muted); font-family: var(--md-font-mono); font-size: .9em; }
+[data-theme] .markdown-body .math-error { color: #cf222e; font-family: var(--md-font-mono); font-size: .9em; text-decoration: underline wavy; cursor: help; }
+[data-theme] .markdown-body .mermaid-block { margin: 1.2em 0; overflow-x: auto; text-align: center; }
+[data-theme] .markdown-body .mermaid-block svg { max-width: 100%; height: auto; }
+[data-theme] .markdown-body .mermaid-block pre { text-align: left; }
+[data-theme] .markdown-body .mermaid-error { color: #cf222e; white-space: pre-wrap; }
+
 /* 打印 / 导出 PDF：Chrome 不给页边距上色，所以版面底色一律为白；保留色块（代码、表头、引用） */
 @media print {
   :root [data-theme] { --pane-bg: #fff; --md-bg: #fff; } /* :root 前缀提高优先级，压过各主题的屏幕底色 */

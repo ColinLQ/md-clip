@@ -1,0 +1,8 @@
+{
+  // 端到端测试跑在 Node 里，但 page.evaluate 回调运行在浏览器 / 扩展页面：两边的类型都要
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome", "node"]
+  },
+  "include": ["e2e/**/*.ts", "../playwright.config.ts"]
+}
