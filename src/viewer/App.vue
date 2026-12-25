@@ -7,7 +7,7 @@ import type { ClipDoc } from '../shared/messages'
 import AccentMenu from './components/AccentMenu.vue'
 import DropdownMenu from './components/DropdownMenu.vue'
 import OutlinePane from './components/OutlinePane.vue'
-import type { OutlineItem } from './components/OutlinePane.vue'
+import type { OutlineItem, OutlineMode } from './components/OutlinePane.vue'
 import ThemeMenu from './components/ThemeMenu.vue'
 import { fileNameFromUrl, isAbort, pickMarkdownFile, readFileUrl, replaceExt, saveAs, writeToHandle } from './file-io'
 import { authorizeDocFolder, findDocFolder, readRelativeFile, savePastedImage } from './folders'
@@ -76,9 +76,54 @@ const preferredMode = MODES.some((m) => m.value === storedMode) ? (storedMode as
 const mode = ref<Mode>(preferredMode ?? (new URLSearchParams(location.search).has('src') ? 'preview' : 'split'))
 watch(mode, (m) => localStorage.setItem(MODE_KEY, m))
 
+// ---------- 目录：固定展开 / 收起（悬停展开） / 隐藏 ----------
 const OUTLINE_KEY = 'md-clip:outline'
-const showOutline = ref(localStorage.getItem(OUTLINE_KEY) === '1')
-watch(showOutline, (v) => localStorage.setItem(OUTLINE_KEY, v ? '1' : '0'))
+const OUTLINE_MODES: { value: OutlineMode; label: string; desc: string }[] = [
+  { value: 'pinned', label: '固定展开', desc: '目录常驻左侧，占一栏' },
+  { value: 'peek', label: '收起，悬停展开', desc: '平时只留一条细边，鼠标移上去浮出目录' },
+  { value: 'off', label: '隐藏', desc: '' },
+]
+function loadOutlineMode(): OutlineMode {
+  const v = localStorage.getItem(OUTLINE_KEY)
+  if (v === '1') return 'pinned' // 旧版本只有开 / 关
+  return OUTLINE_MODES.some((m) => m.value === v) ? (v as OutlineMode) : 'off'
+}
+const outlineMode = ref<OutlineMode>(loadOutlineMode())
+watch(outlineMode, (v) => {
+  localStorage.setItem(OUTLINE_KEY, v)
+  peekOpen.value = false
+})
+const outlineMenu = ref<InstanceType<typeof DropdownMenu>>()
+function setOutlineMode(v: OutlineMode): void {
+  outlineMode.value = v
+  outlineMenu.value?.close()
+}
+
+// 收起状态下的浮出：鼠标进入稍等再展开（免得划过边缘就弹出），离开稍等再收（免得手抖就关）
+const peekOpen = ref(false)
+const outlineDock = ref<HTMLElement>()
+let peekTimer = 0
+function schedulePeek(open: boolean, delay: number): void {
+  window.clearTimeout(peekTimer)
+  peekTimer = window.setTimeout(() => (peekOpen.value = open), delay)
+}
+function onDockEnter(e: PointerEvent): void {
+  if (outlineMode.value === 'peek' && e.pointerType === 'mouse') schedulePeek(true, 120)
+}
+function onDockLeave(e: PointerEvent): void {
+  if (outlineMode.value === 'peek' && e.pointerType === 'mouse') schedulePeek(false, 300)
+}
+// 键盘 Tab 进来时展开；鼠标点细条的那次聚焦不算，交给点击处理
+function onDockFocusIn(e: FocusEvent): void {
+  if (outlineMode.value === 'peek' && (e.target as Element).matches(':focus-visible')) peekOpen.value = true
+}
+function onDockFocusOut(e: FocusEvent): void {
+  if (!outlineDock.value?.contains(e.relatedTarget as Node | null)) schedulePeek(false, 0)
+}
+/** Ctrl/⌘+\：目录在“固定展开”和“收起”之间切换；隐藏时直接固定展开 */
+function toggleOutlinePin(): void {
+  outlineMode.value = outlineMode.value === 'pinned' ? 'peek' : 'pinned'
+}
 
 // ---------- 主题 ----------
 const theme = ref<ThemeId>(loadTheme())
@@ -639,6 +684,9 @@ function onGlobalKeydown(e: KeyboardEvent): void {
   } else if (key === 'p') {
     e.preventDefault()
     exportPdf()
+  } else if (key === '\\') {
+    e.preventDefault()
+    toggleOutlinePin()
   }
 }
 
@@ -705,6 +753,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', onBeforeUnload)
   window.removeEventListener('pagehide', persist)
   window.clearInterval(watchTimer)
+  window.clearTimeout(peekTimer)
 })
 
 const saveState = computed(() => (externalText.value != null ? '外部已修改' : dirty.value ? '未保存' : handle.value || sourceUrl.value ? '已保存' : ''))
@@ -715,7 +764,6 @@ const recentLabel = (r: RecentFile) => (r.url ? decodeURIComponent(new URL(r.url
   <div
     class="app"
     :data-mode="mode"
-    :data-outline="showOutline ? '' : undefined"
     :data-dark="themeInfo.dark ? '' : undefined"
     @dragenter="onDragEnter"
     @dragleave="onDragLeave"
@@ -748,7 +796,26 @@ const recentLabel = (r: RecentFile) => (r.url ? decodeURIComponent(new URL(r.url
           {{ m.label }}
         </button>
       </div>
-      <button class="toggle" :aria-pressed="showOutline" title="显示 / 隐藏目录" @click="showOutline = !showOutline">目录</button>
+      <DropdownMenu
+        ref="outlineMenu"
+        class="toggle"
+        label="目录"
+        title="目录的显示方式"
+        :data-on="outlineMode !== 'off' ? '' : undefined"
+        width="250px"
+      >
+        <button
+          v-for="m in OUTLINE_MODES"
+          :key="m.value"
+          role="menuitemradio"
+          :aria-checked="outlineMode === m.value"
+          @click="setOutlineMode(m.value)"
+        >
+          {{ m.label }}<small v-if="m.desc">{{ m.desc }}</small>
+        </button>
+        <div class="menu-sep" role="separator" />
+        <p class="menu-note">Ctrl/⌘ + \ 在固定展开和收起之间切换</p>
+      </DropdownMenu>
 
       <ThemeMenu v-model="theme" />
       <AccentMenu
@@ -778,7 +845,37 @@ const recentLabel = (r: RecentFile) => (r.url ? decodeURIComponent(new URL(r.url
     </div>
 
     <main class="workspace">
-      <OutlinePane v-if="showOutline" class="pane outline-pane" :items="outline" :active="activeHeading" @jump="jumpTo" />
+      <aside
+        v-if="outlineMode !== 'off'"
+        ref="outlineDock"
+        class="outline-dock"
+        :data-mode="outlineMode"
+        :data-open="peekOpen ? '' : undefined"
+        @pointerenter="onDockEnter"
+        @pointerleave="onDockLeave"
+        @focusin="onDockFocusIn"
+        @focusout="onDockFocusOut"
+        @keydown.esc="peekOpen = false"
+      >
+        <button
+          v-if="outlineMode === 'peek'"
+          class="outline-rail"
+          title="目录（鼠标移上来展开，点击固定开 / 关）"
+          :aria-expanded="peekOpen"
+          @click="peekOpen = !peekOpen"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h7M3 12h9" /></svg>
+          <span>目录</span>
+        </button>
+        <OutlinePane
+          class="outline-pane"
+          :mode="outlineMode"
+          :items="outline"
+          :active="activeHeading"
+          @jump="jumpTo"
+          @mode="outlineMode = $event"
+        />
+      </aside>
       <section class="pane editor-pane">
         <MdEditor
           v-if="editorWanted"
